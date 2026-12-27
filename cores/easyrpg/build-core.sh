@@ -71,6 +71,7 @@ cmake -S "$SRC/player" -B "$BUILD" -G Ninja \
     "-DVCPKG_MANIFEST_DIR=$HERE" \
     "-DVCPKG_OVERLAY_TRIPLETS=$HERE/triplets" \
     "-DVCPKG_TARGET_TRIPLET=emurpg-$KIND" \
+    -DVCPKG_INSTALL_OPTIONS=--keep-going \
     "${CMAKE_FLAGS[@]}" \
     -DPLAYER_TARGET_PLATFORM=libretro \
     -DBUILD_SHARED_LIBS=OFF \

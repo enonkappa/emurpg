@@ -19,10 +19,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: easyrpg-core-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   build:
     name: Build (${{ matrix.kind }})
@@ -38,15 +34,22 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: build/vcpkg-cache
-          key: vcpkg-${{ matrix.kind }}-${{ hashFiles('cores/easyrpg/vcpkg.json', 'cores/easyrpg/triplets/**') }}
+          key: vcpkg-${{ matrix.kind }}-${{ github.run_id }}
+          restore-keys: vcpkg-${{ matrix.kind }}-
       - name: Install the build tools
         run: |
           mkdir -p "$VCPKG_DEFAULT_BINARY_CACHE"
           HOMEBREW_NO_AUTO_UPDATE=1 brew install --quiet autoconf autoconf-archive automake libtool ninja pkgconf
       - run: cores/easyrpg/build-core.sh ${{ matrix.kind }}
+      # A failed build keeps the libraries that it did build.
+      - if: always()
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/vcpkg-cache
+          key: vcpkg-${{ matrix.kind }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Play the test games
         if: matrix.kind == 'mac'
         run: cores/easyrpg/smoke-test.sh

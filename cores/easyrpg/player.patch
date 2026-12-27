@@ -58,20 +58,22 @@ index e8ec066..26cee78 100644
  	/** @return the configurated log level */
  	LogLevel GetLogLevel();
 diff --git a/src/platform/libretro/ui.cpp b/src/platform/libretro/ui.cpp
-index 822c2c6..138a2bf 100644
+index 822c2c6..005eff4 100644
 --- a/src/platform/libretro/ui.cpp
 +++ b/src/platform/libretro/ui.cpp
-@@ -31,6 +31,9 @@
+@@ -31,6 +31,11 @@
  #include "player.h"
  #include "scene.h"
  #include "utils.h"
++#include "async_handler.h"
 +#include "audio_midi.h"
 +#include "audio_secache.h"
++#include "transition.h"
 +#include <lcf/data.h>
  
  #include <cstring>
  #include <cstdio>
-@@ -234,6 +237,64 @@ void LibretroUi::vGetConfig(Game_ConfigVideo& cfg) const {
+@@ -234,6 +239,64 @@ void LibretroUi::vGetConfig(Game_ConfigVideo& cfg) const {
  	cfg.game_resolution.SetOptionVisible(true);
  }
  
@@ -136,7 +138,7 @@ index 822c2c6..138a2bf 100644
  /* libretro api implementation */
  static const unsigned AUDIO_SAMPLERATE = 48000;
  
-@@ -469,7 +530,17 @@ RETRO_API bool retro_load_game(const struct retro_game_info* game) {
+@@ -469,7 +532,22 @@ RETRO_API bool retro_load_game(const struct retro_game_info* game) {
  	}
  	FileFinder::SetGameFilesystem(fs);
  
@@ -148,13 +150,18 @@ index 822c2c6..138a2bf 100644
 +	Player::translation.Reset();
 +	Player::game_title = "";
 +	Player::game_title_original = "";
++	// A game can end during a fade, or with a file request that never gets
++	// its answer. The next game would wait for them forever.
++	Transition::instance().Reset();
++	AsyncHandler::ClearRequests();
++	Scene::main_started = false;
 +
  	init_easy_rpg();
 +	Player::RestoreBaseResolution();
  
  	Player::Run();
  
-@@ -487,7 +558,12 @@ RETRO_API void retro_unload_game() {
+@@ -487,7 +565,12 @@ RETRO_API void retro_unload_game() {
  
  	if (!LibretroUi::player_exit_called) {
  		// Shutdown requested by the frontend and not via Title scene
@@ -168,3 +175,108 @@ index 822c2c6..138a2bf 100644
  	}
  
  	Output::SetLogCallback(nullptr);
+diff --git a/src/scene.cpp b/src/scene.cpp
+index 11986cd..25da0ac 100644
+--- a/src/scene.cpp
++++ b/src/scene.cpp
+@@ -79,6 +79,7 @@ enum PushPopOperation {
+ };
+ 
+ int Scene::push_pop_operation = 0;
++bool Scene::main_started = false;
+ 
+ lcf::rpg::SaveSystem::Scene Scene::rpgRtSceneFromSceneType(SceneType t) {
+ 	switch (t) {
+@@ -144,8 +145,6 @@ void Scene::ScheduleTransitionIn(Scene::SceneType prev_scene_type) {
+ }
+ 
+ void Scene::MainFunction() {
+-	static bool init = false;
+-
+ 	if (IsAsyncPending()) {
+ 		Player::Update(false);
+ 		return;
+@@ -159,7 +158,7 @@ void Scene::MainFunction() {
+ 	// The continuation could have caused a new async wait condition, or
+ 	// it could have changed the scene.
+ 	if (!IsAsyncPending() && Scene::instance.get() == this) {
+-		if (!init) {
++		if (!main_started) {
+ 			auto prev_scene = Graphics::UpdateSceneCallback();
+ 			auto prev_scene_type = prev_scene ? prev_scene->type : Null;
+ 
+@@ -187,7 +186,7 @@ void Scene::MainFunction() {
+ 
+ 			ScheduleTransitionIn(prev_scene_type);
+ 
+-			init = true;
++			main_started = true;
+ 			return;
+ 		} else {
+ 			Player::Update();
+@@ -208,7 +207,7 @@ void Scene::MainFunction() {
+ 			TransitionOut(next_scene);
+ 		}
+ 
+-		init = false;
++		main_started = false;
+ 	}
+ }
+ 
+diff --git a/src/scene.h b/src/scene.h
+index 51d077b..45178b1 100644
+--- a/src/scene.h
++++ b/src/scene.h
+@@ -317,6 +317,12 @@ private:
+ 
+ 	static int push_pop_operation;
+ 
++public:
++	/** Whether MainFunction has started the current scene. */
++	static bool main_started;
++
++private:
++
+ 	DrawableList drawable_list;
+ 	/**
+ 	 * true if Start() was called. For handling the special case that two
+diff --git a/src/transition.cpp b/src/transition.cpp
+index 374088d..86b7772 100644
+--- a/src/transition.cpp
++++ b/src/transition.cpp
+@@ -429,6 +429,21 @@ void Transition::Draw(Bitmap& dst) {
+ 	}
+ }
+ 
++void Transition::Reset() {
++	transition_type = TransitionNone;
++	scene = nullptr;
++	screen1.reset();
++	screen2.reset();
++	random_block_transition.reset();
++	flash = {};
++	flash_iterations = 0;
++	current_frame = 0;
++	total_frames = 0;
++	from_erase = false;
++	to_erase = false;
++	SetVisible(false);
++}
++
+ void Transition::Update() {
+ 	if (!IsActive()) {
+ 		return;
+diff --git a/src/transition.h b/src/transition.h
+index f98d3f3..f7d0d21 100644
+--- a/src/transition.h
++++ b/src/transition.h
+@@ -110,6 +110,9 @@ public:
+ 	void Draw(Bitmap& dst) override;
+ 	void Update();
+ 
++	/** Forgets a transition that runs, and its scene. */
++	void Reset();
++
+ 	bool IsActive() const;
+ 	bool IsErasedNotActive() const;
+ 

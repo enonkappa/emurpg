@@ -12,3 +12,7 @@ if(PORT STREQUAL "fluidsynth")
     # The app plays the sound itself.
     list(APPEND VCPKG_CMAKE_CONFIGURE_OPTIONS -Denable-coreaudio=OFF -Denable-coremidi=OFF)
 endif()
+if(PORT STREQUAL "icu")
+    # The configure script knows macOS, but not iOS.
+    set(VCPKG_MAKE_CONFIGURE_OPTIONS icu_cv_host_frag=mh-darwin --disable-extras)
+endif()

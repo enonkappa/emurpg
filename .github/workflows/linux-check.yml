@@ -1,0 +1,44 @@
+---
+name: EasyRPG Linux check
+on:
+  push:
+    branches: [linux-check]
+permissions:
+  contents: read
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq ninja-build cmake pkg-config imagemagick libfmt-dev libpixman-1-dev libpng-dev zlib1g-dev libfreetype-dev libharfbuzz-dev libexpat1-dev libicu-dev libinih-dev nlohmann-json3-dev libmpg123-dev libsndfile1-dev libvorbis-dev libogg-dev libopusfile-dev libspeexdsp-dev libsamplerate0-dev libxmp-dev libfluidsynth-dev libwildmidi-dev
+      - name: Build
+        run: |
+          . cores/easyrpg/.sources
+          W=$PWD/build/easyrpg; mkdir -p $W/src
+          co() { git init -q "$3"; git -C "$3" fetch -q --depth 1 "$1" "$2"; git -C "$3" checkout -q FETCH_HEAD; }
+          co https://github.com/EasyRPG/Player.git "$PLAYER_COMMIT" $W/src/player
+          git -C $W/src/player submodule update -q --init --depth 1 builds/libretro/libretro-common
+          git -C $W/src/player apply $PWD/cores/easyrpg/player.patch
+          co https://github.com/EasyRPG/liblcf.git "$LIBLCF_COMMIT" $W/src/player/lib/liblcf
+          co https://github.com/EasyRPG/RTP.git "$RTP_COMMIT" $W/src/rtp
+          co https://github.com/EasyRPG/TestGame.git "$TESTGAME_COMMIT" $W/testgame
+          cmake -S $W/src/player -B $W/b -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DPLAYER_TARGET_PLATFORM=libretro -DBUILD_SHARED_LIBS=ON -DPLAYER_BUILD_LIBLCF=ON -DPLAYER_ENABLE_TESTS=OFF -DPLAYER_WITH_NATIVE_MIDI=OFF -DPLAYER_WITH_LHASA=OFF -DCMAKE_CXX_FLAGS=-fsanitize=address -DCMAKE_SHARED_LINKER_FLAGS=-fsanitize=address
+          cmake --build $W/b
+          find $W/b -name '*.so'
+      - name: Play
+        run: |
+          W=$PWD/build/easyrpg; SO=$(find $W/b -name '*libretro*.so' | head -1)
+          g++ -std=c++17 -g -fsanitize=address -Icores/easyrpg cores/easyrpg/smoke_test.cpp cores/easyrpg/easyrpg_session.cpp $SO -Wl,-rpath,$(dirname $SO) -lpthread -o $W/smoke
+          mkdir -p $W/config $W/pictures; cp -R $W/testgame/TestGame-2000 $W/broken; head -c 200 /dev/urandom >$W/broken/RPG_RT.ldb
+          ASAN_OPTIONS=detect_leaks=0 RPG_RTP_PATH=$W/src/rtp $W/smoke $W/config $W/pictures $W/broken $W/testgame/TestGame-2000 $W/testgame/TestGame-2003
+          for p in $W/pictures/*.ppm; do convert $p ${p%.ppm}.png; rm $p; done
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-pictures
+          path: build/easyrpg/pictures

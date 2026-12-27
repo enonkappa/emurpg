@@ -121,6 +121,20 @@ int main(int argc, char **argv) {
     easyrpg_unload();
 
     play(argv[4], config, pictures + "/after-error");
+
+    // A person can close a game at any moment, also during a fade.
+    printf("== close early\n");
+    for (int frames = 1; frames < 300; frames += 13) {
+        check(easyrpg_load(argv[4], config, nullptr), "load: " + easyrpg_error());
+        for (int i = 0; i < frames; ++i) {
+            if (i % 20 == 10 || i % 20 == 14) {
+                easyrpg_set_key(KEY_RETURN, i % 20 == 10);
+            }
+            check(easyrpg_step() == EasyRpgStatus::Running, "close early: " + easyrpg_error());
+        }
+        easyrpg_unload();
+    }
+    play(argv[4], config, pictures + "/after-close");
     printf("OK\n");
     return 0;
 }

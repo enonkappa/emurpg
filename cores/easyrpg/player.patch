@@ -1,0 +1,170 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 7e0fbc3..011ba00 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1450,7 +1450,6 @@ else() # library
+ 			src/platform/libretro/clock.h
+ 			src/platform/libretro/filesystem_libretro.cpp
+ 			src/platform/libretro/filesystem_libretro.h
+-			src/platform/libretro/input_buttons.cpp
+ 			src/platform/libretro/ui.cpp
+ 			src/platform/libretro/ui.h
+ 			src/platform/libretro/midiout_device.cpp
+diff --git a/src/input_buttons_desktop.cpp b/src/input_buttons_desktop.cpp
+index 7e03e4f..4087527 100644
+--- a/src/input_buttons_desktop.cpp
++++ b/src/input_buttons_desktop.cpp
+@@ -16,7 +16,7 @@
+  */
+ 
+ // FIXME: Move in platform/generic (?) and handle with CMake
+-#if !(defined(OPENDINGUX) || defined(PLAYER_NINTENDO) || defined(PLAYER_UI))
++#if defined(USE_LIBRETRO) || !(defined(OPENDINGUX) || defined(PLAYER_NINTENDO) || defined(PLAYER_UI))
+ 
+ // Headers
+ #include "input_buttons.h"
+diff --git a/src/output.cpp b/src/output.cpp
+index 71990d3..6b3c6e5 100644
+--- a/src/output.cpp
++++ b/src/output.cpp
+@@ -270,6 +270,10 @@ void Output::ToggleLog() {
+ 
+ void Output::ErrorStr(std::string const& err) {
+ 	WriteLog(LogLevel::Error, err);
++#ifdef USE_LIBRETRO
++	// The game runs inside the app, so exit() would close the whole app.
++	throw EasyRpgFatalError(err);
++#endif
+ 	std::string error = "Error:\n" + err + "\n\nEasyRPG Player will close now.";
+ 
+ 	static bool recursive_call = false;
+diff --git a/src/output.h b/src/output.h
+index e8ec066..26cee78 100644
+--- a/src/output.h
++++ b/src/output.h
+@@ -38,6 +38,14 @@ using LogCallbackFn = void (*)(LogLevel lvl, std::string const& message,
+ /**
+  * Output Namespace.
+  */
++#ifdef USE_LIBRETRO
++#include <stdexcept>
++/** Thrown by Output::Error. The frontend shows it and unloads the game. */
++struct EasyRpgFatalError : std::runtime_error {
++	using std::runtime_error::runtime_error;
++};
++#endif
++
+ namespace Output {
+ 	/** @return the configurated log level */
+ 	LogLevel GetLogLevel();
+diff --git a/src/platform/libretro/ui.cpp b/src/platform/libretro/ui.cpp
+index 822c2c6..138a2bf 100644
+--- a/src/platform/libretro/ui.cpp
++++ b/src/platform/libretro/ui.cpp
+@@ -31,6 +31,9 @@
+ #include "player.h"
+ #include "scene.h"
+ #include "utils.h"
++#include "audio_midi.h"
++#include "audio_secache.h"
++#include <lcf/data.h>
+ 
+ #include <cstring>
+ #include <cstdio>
+@@ -234,6 +237,64 @@ void LibretroUi::vGetConfig(Game_ConfigVideo& cfg) const {
+ 	cfg.game_resolution.SetOptionVisible(true);
+ }
+ 
++/* The app sends USB HID usage IDs, for touch buttons, keyboards and controllers. */
++static Input::Keys::InputKey HidToInputKey(int hid) {
++	namespace K = Input::Keys;
++	auto offset = [hid](K::InputKey first, int first_hid) {
++		return static_cast<K::InputKey>(first + (hid - first_hid));
++	};
++	if (hid >= 4 && hid <= 29) return offset(K::A, 4);
++	if (hid >= 30 && hid <= 38) return offset(K::N1, 30);
++	if (hid >= 58 && hid <= 69) return offset(K::F1, 58);
++	if (hid >= 89 && hid <= 97) return offset(K::KP1, 89);
++	switch (hid) {
++		case 39: return K::N0;
++		case 40: case 88: return K::RETURN;
++		case 41: return K::ESCAPE;
++		case 42: return K::BACKSPACE;
++		case 43: return K::TAB;
++		case 44: return K::SPACE;
++		case 47: return K::LEFT_BRACKET;
++		case 48: return K::RIGHT_BRACKET;
++		case 49: return K::BACKSLASH;
++		case 51: return K::SEMICOLON;
++		case 52: return K::APOSTROPH;
++		case 54: return K::COMMA;
++		case 55: return K::PERIOD;
++		case 56: return K::SLASH;
++		case 73: return K::INSERT;
++		case 74: return K::HOME;
++		case 75: return K::PGUP;
++		case 76: return K::DEL;
++		case 77: return K::ENDS;
++		case 78: return K::PGDN;
++		case 79: return K::RIGHT;
++		case 80: return K::LEFT;
++		case 81: return K::DOWN;
++		case 82: return K::UP;
++		case 84: return K::KP_DIVIDE;
++		case 85: return K::KP_MULTIPLY;
++		case 86: return K::KP_SUBTRACT;
++		case 87: return K::KP_ADD;
++		case 98: return K::KP0;
++		case 99: return K::KP_PERIOD;
++		case 224: return K::LCTRL;
++		case 225: return K::LSHIFT;
++		case 226: return K::LALT;
++		case 228: return K::RCTRL;
++		case 229: return K::RSHIFT;
++		case 230: return K::RALT;
++		default: return K::NONE;
++	}
++}
++
++extern "C" void easyrpg_app_set_key(int hid, int pressed) {
++	const auto key = HidToInputKey(hid);
++	if (DisplayUi && key != Input::Keys::NONE) {
++		DisplayUi->GetKeyStates()[key] = pressed != 0;
++	}
++}
++
+ /* libretro api implementation */
+ static const unsigned AUDIO_SAMPLERATE = 48000;
+ 
+@@ -469,7 +530,17 @@ RETRO_API bool retro_load_game(const struct retro_game_info* game) {
+ 	}
+ 	FileFinder::SetGameFilesystem(fs);
+ 
++	// The app loads many games in one process. Drop what the last game left,
++	// as Scene_GameBrowser does.
++	AudioSeCache::Clear();
++	MidiDecoder::Reset();
++	lcf::Data::Clear();
++	Player::translation.Reset();
++	Player::game_title = "";
++	Player::game_title_original = "";
++
+ 	init_easy_rpg();
++	Player::RestoreBaseResolution();
+ 
+ 	Player::Run();
+ 
+@@ -487,7 +558,12 @@ RETRO_API void retro_unload_game() {
+ 
+ 	if (!LibretroUi::player_exit_called) {
+ 		// Shutdown requested by the frontend and not via Title scene
+-		Player::Exit();
++		if (DisplayUi) {
++			// Free the scenes while the database and the display still exist.
++			Scene::PopUntil(Scene::Null);
++			Scene::old_instances.clear();
++			Player::Exit();
++		}
+ 	}
+ 
+ 	Output::SetLogCallback(nullptr);

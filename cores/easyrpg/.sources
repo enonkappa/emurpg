@@ -1,0 +1,7 @@
+# The sources that cores/easyrpg/build-core.sh builds, pinned by commit.
+# EasyRPG Player 0.8.2 and liblcf 0.8.2 are GPL-3.0 and MIT. The RTP
+# replacement is CC-BY-4.0. The test game is GPL-3.0 and does not ship.
+PLAYER_COMMIT=49822362ff4fa3c9cae17d52625fdd8096e83498
+LIBLCF_COMMIT=2df84eb9dc9ce239dc0627763f7e4c92e9a2aabb
+RTP_COMMIT=d6b275261ef14a3f93ba2923aaf808235ec77401
+TESTGAME_COMMIT=4bbedb73492c80b79d8290e0b06ea86875b0bdc8

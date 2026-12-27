@@ -1,0 +1,24 @@
+{
+  "name": "emurpg-easyrpg-deps",
+  "version": "1",
+  "builtin-baseline": "0e76439d21ed46792307e94b5b1b4c9890f5dae0",
+  "dependencies": [
+    "expat",
+    "fluidsynth",
+    "fmt",
+    { "name": "freetype", "default-features": false },
+    { "name": "harfbuzz", "default-features": false, "features": ["freetype"] },
+    "icu",
+    "inih",
+    "libpng",
+    { "name": "libsndfile", "default-features": false },
+    "libvorbis",
+    { "name": "libxmp", "default-features": false },
+    "mpg123",
+    "nlohmann-json",
+    "opusfile",
+    "pixman",
+    "speexdsp",
+    "zlib"
+  ]
+}

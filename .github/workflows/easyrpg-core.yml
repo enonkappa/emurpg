@@ -1,0 +1,109 @@
+---
+name: EasyRPG core
+
+on:
+  push:
+    branches: [main, easyrpg-core]
+    paths:
+      - "cores/easyrpg/.sources"
+      - "cores/easyrpg/build-core.sh"
+      - "cores/easyrpg/easyrpg_session.*"
+      - "cores/easyrpg/licenses.mjs"
+      - "cores/easyrpg/player.patch"
+      - "cores/easyrpg/smoke*"
+      - "cores/easyrpg/triplets/**"
+      - "cores/easyrpg/vcpkg.json"
+      - ".github/workflows/easyrpg-core.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: easyrpg-core-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build (${{ matrix.kind }})
+    runs-on: macos-26
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [ios, sim, mac]
+    env:
+      VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/build/vcpkg-cache
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/vcpkg-cache
+          key: vcpkg-${{ matrix.kind }}-${{ hashFiles('cores/easyrpg/vcpkg.json', 'cores/easyrpg/triplets/**') }}
+      - name: Install the build tools
+        run: |
+          mkdir -p "$VCPKG_DEFAULT_BINARY_CACHE"
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install --quiet autoconf autoconf-archive automake libtool ninja pkgconf
+      - run: cores/easyrpg/build-core.sh ${{ matrix.kind }}
+      - name: Play the test games
+        if: matrix.kind == 'mac'
+        run: cores/easyrpg/smoke-test.sh
+      - if: always() && matrix.kind == 'mac'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pictures
+          path: build/easyrpg/pictures
+          if-no-files-found: ignore
+      - name: Write the license notices
+        if: matrix.kind == 'ios'
+        run: >-
+          node cores/easyrpg/licenses.mjs build/easyrpg/src
+          build/easyrpg/build-ios/vcpkg_installed/emurpg-ios/share build/easyrpg/out/licenses.json
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: logs-${{ matrix.kind }}
+          path: |
+            build/easyrpg/configure-*.log
+            build/easyrpg/vcpkg/buildtrees/*/*.log
+          if-no-files-found: ignore
+      - if: matrix.kind != 'mac'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: core-${{ matrix.kind }}
+          path: build/easyrpg/out
+
+  package:
+    name: Package
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: core-*
+          path: core
+          merge-multiple: true
+      - name: Put the core together
+        run: |
+          . cores/easyrpg/.sources
+          fetch() {
+            git init -q "$3"
+            git -C "$3" fetch -q --depth 1 "$1" "$2"
+            git -C "$3" checkout -q FETCH_HEAD
+            rm -rf "$3/.git" "$3/.gitattributes" "$3/.gitignore"
+          }
+          fetch https://github.com/EasyRPG/RTP.git "$RTP_COMMIT" core/RTP
+          # The engine plays no videos.
+          rm -rf core/RTP/Movie core/RTP/Makefile
+          tar -C core -czf easyrpg-core.tar.gz iphoneos iphonesimulator licenses.json RTP
+          sha256sum easyrpg-core.tar.gz | tee -a "$GITHUB_STEP_SUMMARY"
+          ls -l easyrpg-core.tar.gz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: easyrpg-core
+          path: easyrpg-core.tar.gz

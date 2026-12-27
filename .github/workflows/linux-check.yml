@@ -15,7 +15,12 @@ jobs:
           persist-credentials: false
       - run: |
           sudo apt-get update -q
-          sudo apt-get install -yq ninja-build cmake pkg-config imagemagick libfmt-dev libpixman-1-dev libpng-dev zlib1g-dev libfreetype-dev libharfbuzz-dev libexpat1-dev libicu-dev libinih-dev nlohmann-json3-dev libmpg123-dev libsndfile1-dev libvorbis-dev libogg-dev libopusfile-dev libspeexdsp-dev libsamplerate0-dev libxmp-dev libfluidsynth-dev libwildmidi-dev
+          sudo apt-get install -yq ccache ninja-build cmake pkg-config imagemagick libfmt-dev libpixman-1-dev libpng-dev zlib1g-dev libfreetype-dev libharfbuzz-dev libexpat1-dev libicu-dev libinih-dev nlohmann-json3-dev libmpg123-dev libsndfile1-dev libvorbis-dev libogg-dev libopusfile-dev libspeexdsp-dev libsamplerate0-dev libxmp-dev libfluidsynth-dev libwildmidi-dev
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ccache
+          key: ccache-${{ github.sha }}
+          restore-keys: ccache-
       - name: Build
         run: |
           . cores/easyrpg/.sources
@@ -27,7 +32,7 @@ jobs:
           co https://github.com/EasyRPG/liblcf.git "$LIBLCF_COMMIT" $W/src/player/lib/liblcf
           co https://github.com/EasyRPG/RTP.git "$RTP_COMMIT" $W/src/rtp
           co https://github.com/EasyRPG/TestGame.git "$TESTGAME_COMMIT" $W/testgame
-          cmake -S $W/src/player -B $W/b -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DPLAYER_TARGET_PLATFORM=libretro -DBUILD_SHARED_LIBS=ON -DPLAYER_BUILD_LIBLCF=ON -DPLAYER_ENABLE_TESTS=OFF -DPLAYER_WITH_NATIVE_MIDI=OFF -DPLAYER_WITH_LHASA=OFF -DCMAKE_CXX_FLAGS=-fsanitize=address -DCMAKE_SHARED_LINKER_FLAGS=-fsanitize=address
+          cmake -S $W/src/player -B $W/b -G Ninja -DCMAKE_BUILD_TYPE=Release -DPLAYER_TARGET_PLATFORM=libretro -DBUILD_SHARED_LIBS=ON -DPLAYER_BUILD_LIBLCF=ON -DPLAYER_ENABLE_TESTS=OFF -DPLAYER_WITH_NATIVE_MIDI=OFF -DPLAYER_WITH_LHASA=OFF -DCMAKE_CXX_COMPILER_LAUNCHER=ccache -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_FLAGS=-fsanitize=address -DCMAKE_SHARED_LINKER_FLAGS=-fsanitize=address
           cmake --build $W/b
           find $W/b -name '*.so'
       - name: Play

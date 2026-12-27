@@ -7,7 +7,8 @@
 # when a game writes no log.
 #
 # Usage: scripts/simulator-smoke.sh <udid> <Empo.app> <picture folder>
-set -euo pipefail
+set -Eeuo pipefail
+trap 'echo "error: line $LINENO failed with $?: $BASH_COMMAND" >&2' ERR
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 UDID="$1"
@@ -34,6 +35,17 @@ MARKER="$(sed -n 's/.*sessionActiveMarkerName = "\(.*\)"/\1/p' \
     "$ROOT/ios/GameProbe/Sources/GameProbe/Backup/BackupSet/BackupSetRules.swift")"
 [ -n "$MARKER" ]
 
+# A Simulator that just started can refuse a picture for some seconds.
+picture() {
+    local try
+    for try in 1 2 3 4 5; do
+        xcrun simctl io "$UDID" screenshot "$1" >"$TEMP/picture.log" 2>&1 && return 0
+        sleep 1
+    done
+    echo "error: no picture $1 after $try tries: $(cat "$TEMP/picture.log")" >&2
+    FAILED=1
+}
+
 # Usage: start <name of the pictures> [game title] [keys] [turns]
 #
 # Every Simulator reports a game controller, and the app hides the touch
@@ -50,7 +62,7 @@ start() {
         awk '{print $NF}')"
     for second in 8 14 24; do
         while [ "$SECONDS" -lt $((begin + second)) ]; do sleep 1; done
-        xcrun simctl io "$UDID" screenshot "$PICTURES/$1-$second.png" >/dev/null 2>&1
+        picture "$PICTURES/$1-$second.png"
         kill -0 "$pid" 2>/dev/null || {
             echo "error: the app stopped in $1" >&2
             FAILED=1

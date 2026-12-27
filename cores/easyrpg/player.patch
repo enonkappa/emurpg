@@ -58,7 +58,7 @@ index e8ec066..26cee78 100644
  	/** @return the configurated log level */
  	LogLevel GetLogLevel();
 diff --git a/src/platform/libretro/ui.cpp b/src/platform/libretro/ui.cpp
-index 822c2c6..005eff4 100644
+index 822c2c6..563e249 100644
 --- a/src/platform/libretro/ui.cpp
 +++ b/src/platform/libretro/ui.cpp
 @@ -31,6 +31,11 @@
@@ -138,7 +138,7 @@ index 822c2c6..005eff4 100644
  /* libretro api implementation */
  static const unsigned AUDIO_SAMPLERATE = 48000;
  
-@@ -469,7 +532,22 @@ RETRO_API bool retro_load_game(const struct retro_game_info* game) {
+@@ -469,7 +532,23 @@ RETRO_API bool retro_load_game(const struct retro_game_info* game) {
  	}
  	FileFinder::SetGameFilesystem(fs);
  
@@ -152,16 +152,17 @@ index 822c2c6..005eff4 100644
 +	Player::game_title_original = "";
 +	// A game can end during a fade, or with a file request that never gets
 +	// its answer. The next game would wait for them forever.
-+	Transition::instance().Reset();
 +	AsyncHandler::ClearRequests();
 +	Scene::main_started = false;
 +
  	init_easy_rpg();
 +	Player::RestoreBaseResolution();
++	// The first use of the transition needs a scene.
++	Transition::instance().Reset();
  
  	Player::Run();
  
-@@ -487,7 +565,12 @@ RETRO_API void retro_unload_game() {
+@@ -487,7 +566,12 @@ RETRO_API void retro_unload_game() {
  
  	if (!LibretroUi::player_exit_called) {
  		// Shutdown requested by the frontend and not via Title scene

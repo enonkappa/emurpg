@@ -380,7 +380,7 @@ final class GoogleDriveTests: XCTestCase {
 
     func testTheNameQueryFindsOnePath() {
         let query = GoogleDrive.nameQuery(name: "Empo/format.json", parentId: "root-id")
-        XCTAssertTrue(query.contains("name = 'EmuRPG/format.json'"))
+        XCTAssertTrue(query.contains("name = 'Empo/format.json'"))
         XCTAssertTrue(query.contains("'root-id' in parents"))
     }
 

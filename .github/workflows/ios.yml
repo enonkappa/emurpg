@@ -9,6 +9,13 @@ on:
       - "docs/**"
       - "landing/**"
       - ".github/workflows/easyrpg-core.yml"
+      - "cores/easyrpg/build-core.sh"
+      - "cores/easyrpg/licenses.mjs"
+      - "cores/easyrpg/player.patch"
+      - "cores/easyrpg/ports/**"
+      - "cores/easyrpg/smoke*"
+      - "cores/easyrpg/triplets/**"
+      - "cores/easyrpg/vcpkg.json"
   workflow_dispatch:
 
 permissions:

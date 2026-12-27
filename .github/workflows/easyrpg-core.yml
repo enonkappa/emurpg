@@ -10,6 +10,7 @@ on:
       - "cores/easyrpg/easyrpg_session.*"
       - "cores/easyrpg/licenses.mjs"
       - "cores/easyrpg/player.patch"
+      - "cores/easyrpg/ports/**"
       - "cores/easyrpg/smoke*"
       - "cores/easyrpg/triplets/**"
       - "cores/easyrpg/vcpkg.json"

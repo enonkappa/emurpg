@@ -69,6 +69,7 @@ cmake -S "$SRC/player" -B "$BUILD" -G Ninja \
     -DCMAKE_BUILD_TYPE=Release \
     "-DCMAKE_TOOLCHAIN_FILE=$WORK/vcpkg/scripts/buildsystems/vcpkg.cmake" \
     "-DVCPKG_MANIFEST_DIR=$HERE" \
+    "-DVCPKG_OVERLAY_PORTS=$HERE/ports" \
     "-DVCPKG_OVERLAY_TRIPLETS=$HERE/triplets" \
     "-DVCPKG_TARGET_TRIPLET=emurpg-$KIND" \
     -DVCPKG_INSTALL_OPTIONS=--keep-going \

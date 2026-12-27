@@ -1,0 +1,6 @@
+# The EasyRPG core release that cores/easyrpg/fetch.sh downloads.
+# .github/workflows/easyrpg-core.yml builds it. The release notes give the
+# sha256.
+EASYRPG_CORE_VERSION=v1
+EASYRPG_CORE_SHA256=7c11dfa89cefa3aff25e1569b3fabb4abe7c412ce6dfc4180ff2a664053a6d5e
+EASYRPG_CORE_URL=https://github.com/enonkappa/emurpg/releases/download/easyrpg-core-v1/easyrpg-core.tar.gz

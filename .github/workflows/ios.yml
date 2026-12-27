@@ -21,10 +21,6 @@ on:
 permissions:
   contents: read
 
-env:
-  # The first EasyRPG core release does not exist yet.
-  EMPO_CORES: MkxpCore Psdk25Core Psdk30Core Psdk32Core Psdk33Core MvmzCore
-
 jobs:
   ipa:
     name: Unsigned .ipa
@@ -88,13 +84,12 @@ jobs:
           mkdir -p ../../build
           xcodebuild -project Empo.xcodeproj -scheme Empo \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath "$DERIVED_DATA" \
-            ARCHS=arm64 EMPO_CORES="$EMPO_CORES" build-for-testing >../../build/simulator.log 2>&1 || {
+            ARCHS=arm64 build-for-testing >../../build/simulator.log 2>&1 || {
             grep -E 'error:|fatal:|Undefined symbol|ld: ' ../../build/simulator.log | sort -u | head -80
             tail -n 30 ../../build/simulator.log
             exit 1
           }
       - name: Play the test games
-        if: contains(env.EMPO_CORES, 'EasyRpgCore')
         timeout-minutes: 15
         run: |
           xcrun simctl bootstatus "$SIM_UDID" -b >/dev/null

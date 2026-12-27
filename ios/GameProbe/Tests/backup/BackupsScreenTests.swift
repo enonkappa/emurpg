@@ -26,13 +26,10 @@ final class BackupsScreenTests: XCTestCase {
         [
             TargetRowFacts(descriptor: target(), reach: .iCloudDriveOff),
             TargetRowFacts(descriptor: target(accountHint: nil)),
-            TargetRowFacts(descriptor: target(isPaused: true), hasPlus: false),
-            TargetRowFacts(descriptor: target(), failure: .needsSignIn, hasPlus: false),
+            TargetRowFacts(descriptor: target(isPaused: true)),
+            TargetRowFacts(descriptor: target(), failure: .needsSignIn),
             TargetRowFacts(
-                descriptor: target(), failure: .blockedByPermissions(reason: "no write right"),
-                hasPlus: false),
-            TargetRowFacts(
-                descriptor: target(), failure: .rejected(message: "too big"), hasPlus: false),
+                descriptor: target(), failure: .blockedByPermissions(reason: "no write right")),
             TargetRowFacts(descriptor: target(), failure: .rejected(message: "too big")),
             TargetRowFacts(descriptor: target(), failure: .full(reason: "no room")),
             TargetRowFacts(descriptor: target(), failure: .unreachable()),
@@ -40,11 +37,11 @@ final class BackupsScreenTests: XCTestCase {
         ]
     }
 
-    // MARK: - 1. The ten states, highest first
+    // MARK: - 1. The nine states, highest first
 
     func testEveryPairOfStatesKeepsTheOrderOfTheSpec() {
         let states = factsInRankOrder().map(TargetRowRules.state(of:))
-        XCTAssertEqual(states.map(\.rank), Array(1...10))
+        XCTAssertEqual(states.map(\.rank), Array(1...9))
         for (index, state) in states.enumerated() {
             for other in states[(index + 1)...] {
                 XCTAssertLessThan(
@@ -58,34 +55,6 @@ final class BackupsScreenTests: XCTestCase {
         let facts = TargetRowFacts(
             descriptor: target(isPaused: true), failure: .needsSignIn)
         XCTAssertEqual(TargetRowRules.state(of: facts), .paused)
-    }
-
-    func testEveryServiceButICloudDriveNeedsPlus() {
-        let free = BackupProviderKind.allCases.filter { !$0.needsPlus }
-        XCTAssertEqual(free, [.iCloudDrive])
-    }
-
-    func testALocationWithoutPlusOffersPlusAndSaysRestoreStillWorks() {
-        let row = TargetRowRules.row(
-            TargetRowFacts(descriptor: target(), failure: .full(reason: "no room"), hasPlus: false))
-        XCTAssertEqual(row.state, .needsPlus)
-        XCTAssertEqual(row.stateLine, "Backups stopped. You can still restore.")
-        XCTAssertEqual(row.action, .getPlus)
-        XCTAssertFalse(row.isDisabled)
-    }
-
-    func testALocationWithoutPlusStillAsksForTheSignInThatARestoreNeeds() {
-        let row = TargetRowRules.row(
-            TargetRowFacts(descriptor: target(), failure: .needsSignIn, hasPlus: false))
-        XCTAssertEqual(row.state, .needsSignIn)
-        XCTAssertEqual(row.action, .signIn)
-    }
-
-    func testICloudDriveBacksUpWithoutPlus() {
-        let facts = TargetRowFacts(
-            descriptor: target(provider: .iCloudDrive, label: "iCloud Drive"),
-            hasPlus: false)
-        XCTAssertEqual(TargetRowRules.state(of: facts), .current)
     }
 
     func testThePlaceholderSitsAtPositionTwo() {
@@ -162,7 +131,7 @@ final class BackupsScreenTests: XCTestCase {
     func testAForegroundOnlyTargetCarriesThePermanentLine() {
         let row = TargetRowRules.row(
             TargetRowFacts(descriptor: target(), supportsBackgroundTransfer: false))
-        XCTAssertEqual(row.foregroundOnlyLine, "Backs up only while Empo is open")
+        XCTAssertEqual(row.foregroundOnlyLine, "Backs up only while EmuRPG is open")
     }
 
     // MARK: - 2. The status line
@@ -232,7 +201,7 @@ final class BackupsScreenTests: XCTestCase {
         let status = BackupsScreenStatusRules.status(
             of: targets, games: games, lastSuccessText: "on 4 March")
         XCTAssertEqual(status?.line, "2 games not backed up")
-        XCTAssertEqual(status?.detail, "Empo is waiting for Wi-Fi.")
+        XCTAssertEqual(status?.detail, "EmuRPG is waiting for Wi-Fi.")
         XCTAssertEqual(status?.targetId, "b")
         XCTAssertEqual(status?.isHealthy, false)
 
@@ -314,7 +283,7 @@ final class BackupsScreenTests: XCTestCase {
             return XCTFail("a checked box on an unreachable target must refuse")
         }
         XCTAssertEqual(
-            refusal.line, "Empo can't delete the backups while it can't connect to Dropbox.")
+            refusal.line, "EmuRPG can't delete the backups while it can't connect to Dropbox.")
         XCTAssertEqual(refusal.actions, [.removeWithoutDeleting, .cancel])
         XCTAssertEqual(refusal.actions.count, 2)
     }
@@ -376,7 +345,7 @@ final class BackupsScreenTests: XCTestCase {
             confirmation?.lines, ["Old iPhone", "5 games", "34 backups", "4 March to 2 August 2026"])
         XCTAssertEqual(
             confirmation?.spaceLine,
-            "Empo deletes these backups from the location now. You can't undo this. Your other backups stay.")
+            "EmuRPG deletes these backups from the location now. You can't undo this. Your other backups stay.")
     }
 
     func testTheDestructiveButtonCountsOneSnapshotInTheSingular() {

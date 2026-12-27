@@ -110,7 +110,6 @@ private struct HelpCommands: Commands {
             Link("\(AppInfo.name) Support", destination: EmpoLink.support)
             Divider()
             Link("Privacy Policy", destination: EmpoLink.privacy)
-            Link("Terms of Use", destination: EmpoLink.terms)
             Link("Source Code on GitHub", destination: EmpoLink.sourceCode)
             Divider()
             Button("Game Cores") { openWindow(id: Self.gameCoresWindowID) }

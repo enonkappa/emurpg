@@ -12,7 +12,7 @@ import GameController
 /// On the Mac, `unmapped` gives a virtual joystick that SDL does not
 /// know, for the controller setup in Settings.
 /// The test drives the virtual pad with Darwin notifications named
-/// `sh.mateo.empo.uitest.pad.<command>`, one per entry in `commands`.
+/// `io.github.enonkappa.emurpg.uitest.pad.<command>`, one per entry in `commands`.
 ///
 /// Every simulator publishes an MFi gamepad of its own: `backboardd`
 /// creates the HID service `com.apple.SimulatorHID.GamePadService` at
@@ -28,7 +28,7 @@ import GameController
 enum UITestVirtualController {
     private static let mode = ProcessInfo.processInfo.environment["EMPO_UITEST_CONTROLLER"]
 
-    private static let prefix = "sh.mateo.empo.uitest.pad."
+    private static let prefix = "io.github.enonkappa.emurpg.uitest.pad."
 
     enum Command {
         case buttonA(pressed: Bool)
@@ -117,7 +117,7 @@ enum UITestVirtualController {
     }
 
     private static func connect() {
-        pad = SDLVirtualPad(name: "Empo UI Test Pad", isRecognized: mode != "unmapped")
+        pad = SDLVirtualPad(name: "EmuRPG UI Test Pad", isRecognized: mode != "unmapped")
     }
 
     private static func disconnect() {

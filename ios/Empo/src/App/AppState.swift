@@ -209,7 +209,7 @@ class AppState {
     /// A hung core cannot pause, so its process ends at once.
     func endStuckGame() {
         guard session.canEndGame else { return }
-        session.note("The game stopped responding, and Empo ended it.")
+        session.note("The game stopped responding, and EmuRPG ended it.")
         session.recordSessionPlayTime()
         session.killSession(of: activeSessionGame)
         clearEndedGame()

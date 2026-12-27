@@ -28,11 +28,11 @@ public enum PackageRejection: Error, Equatable, Sendable {
     public var line: String {
         switch self {
         case .noManifest:
-            return screenText("This ZIP file is not an Empo backup package.")
+            return screenText("This ZIP file is not an EmuRPG backup package.")
         case .unreadableManifest:
             return screenText("The package list of files does not read.")
         case .futureVersion(let version):
-            return screenText("A newer Empo wrote this package, version %lld. Update Empo to open it.", version)
+            return screenText("A newer EmuRPG wrote this package, version %lld. Update EmuRPG to open it.", version)
         case .absolutePath(let path):
             return screenText("The package holds a full path: %@.", path)
         case .parentTraversal(let path):
@@ -50,7 +50,7 @@ public enum PackageRejection: Error, Equatable, Sendable {
         case .wrongHash(let path):
             return screenText("A file does not match the package hash: %@.", path)
         case .unsupportedCompression(let path):
-            return screenText("The package holds a file Empo can't unpack: %@.", path)
+            return screenText("The package holds a file EmuRPG can't unpack: %@.", path)
         case .unreadableFile(let path):
             return screenText("A file in the package does not read: %@.", path)
         }

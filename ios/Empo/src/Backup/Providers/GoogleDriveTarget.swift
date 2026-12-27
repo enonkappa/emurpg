@@ -97,7 +97,7 @@ actor GoogleDriveTarget: BackupProvider, AccountReading {
                     throw BackupProviderError.notFound
                 }
                 guard let url = GoogleDrive.filesURL(id: id, alt: "media") else {
-                    throw BackupProviderError.rejected(message: "Empo built no Google Drive URL")
+                    throw BackupProviderError.rejected(message: "EmuRPG built no Google Drive URL")
                 }
                 let answer = try await self.tokens.send(URLRequest(url: url)) {
                     request throws(BackupProviderError) in
@@ -123,7 +123,7 @@ actor GoogleDriveTarget: BackupProvider, AccountReading {
     func quota() async throws(BackupProviderError) -> QuotaReading? {
         try await gate.request { () async throws(BackupProviderError) -> QuotaReading? in
             guard let url = GoogleDrive.aboutURL() else {
-                throw BackupProviderError.rejected(message: "Empo built no Google Drive URL")
+                throw BackupProviderError.rejected(message: "EmuRPG built no Google Drive URL")
             }
             let answer = try await api(URLRequest(url: url))
             try await self.check(answer)
@@ -176,7 +176,7 @@ actor GoogleDriveTarget: BackupProvider, AccountReading {
         BackupLog.line("GoogleDriveTarget", "this grant sees no folder, so it creates one")
 
         guard let createURL = GoogleDrive.filesURL() else {
-            throw BackupProviderError.rejected(message: "Empo built no Google Drive URL")
+            throw BackupProviderError.rejected(message: "EmuRPG built no Google Drive URL")
         }
         var request = URLRequest(url: createURL)
         request.httpMethod = "POST"
@@ -209,7 +209,7 @@ actor GoogleDriveTarget: BackupProvider, AccountReading {
 
     private func oldestRootFolder() async throws(BackupProviderError) -> String? {
         guard let url = GoogleDrive.rootFolderListURL() else {
-            throw BackupProviderError.rejected(message: "Empo built no Google Drive URL")
+            throw BackupProviderError.rejected(message: "EmuRPG built no Google Drive URL")
         }
         let found = try await api(URLRequest(url: url))
         try check(found)
@@ -226,13 +226,13 @@ actor GoogleDriveTarget: BackupProvider, AccountReading {
         var pageToken: String?
         while true {
             guard let url = GoogleDrive.filesListURL(query: query, pageToken: pageToken) else {
-                throw BackupProviderError.rejected(message: "Empo built no Google Drive URL")
+                throw BackupProviderError.rejected(message: "EmuRPG built no Google Drive URL")
             }
             let answer = try await api(URLRequest(url: url))
             try check(answer)
             guard let page = GoogleDrive.page(fromBody: answer.body) else {
                 throw BackupProviderError.rejected(
-                    message: "Google Drive sent a reply Empo can't read")
+                    message: "Google Drive sent a reply EmuRPG can't read")
             }
             pages.append(page)
             guard page.hasMore, let next = page.nextPageToken else { break }
@@ -255,7 +255,7 @@ actor GoogleDriveTarget: BackupProvider, AccountReading {
             let url = GoogleDrive.filesListURL(
                 query: GoogleDrive.nameQuery(name: path, parentId: parent))
         else {
-            throw BackupProviderError.rejected(message: "Empo built no Google Drive URL")
+            throw BackupProviderError.rejected(message: "EmuRPG built no Google Drive URL")
         }
         let answer = try await api(URLRequest(url: url))
         try check(answer)
@@ -289,7 +289,7 @@ actor GoogleDriveTarget: BackupProvider, AccountReading {
             to: body)
 
         guard let url = GoogleDrive.uploadURL(uploadType: "multipart", fileId: existing) else {
-            throw BackupProviderError.rejected(message: "Empo built no Google Drive URL")
+            throw BackupProviderError.rejected(message: "EmuRPG built no Google Drive URL")
         }
         var request = URLRequest(url: url)
         request.httpMethod = existing == nil ? "POST" : "PATCH"
@@ -397,7 +397,7 @@ actor GoogleDriveTarget: BackupProvider, AccountReading {
     ) async throws(BackupProviderError) -> String {
         let parent = try await rootFolderId()
         guard let url = GoogleDrive.uploadURL(uploadType: "resumable", fileId: fileId) else {
-            throw BackupProviderError.rejected(message: "Empo built no Google Drive URL")
+            throw BackupProviderError.rejected(message: "EmuRPG built no Google Drive URL")
         }
         var request = URLRequest(url: url)
         request.httpMethod = fileId == nil ? "POST" : "PATCH"
@@ -467,7 +467,7 @@ actor GoogleDriveTarget: BackupProvider, AccountReading {
             return
         }
         guard let url = GoogleDrive.filesURL(id: id) else {
-            throw BackupProviderError.rejected(message: "Empo built no Google Drive URL")
+            throw BackupProviderError.rejected(message: "EmuRPG built no Google Drive URL")
         }
         var request = URLRequest(url: url)
         request.httpMethod = "DELETE"

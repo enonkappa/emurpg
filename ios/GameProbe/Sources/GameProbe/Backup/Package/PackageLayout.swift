@@ -83,8 +83,8 @@ public enum PackageLayout {
     /// when `gameName` is `nil`. Files handles a name collision.
     public static func fileName(gameName: String?, date: Date) -> String {
         let day = dayText(date)
-        guard let gameName else { return "Empo-library-backup-\(day).zip" }
-        return "\(safeName(gameName))-Empo-backup-\(day).zip"
+        guard let gameName else { return "EmuRPG-library-backup-\(day).zip" }
+        return "\(safeName(gameName))-EmuRPG-backup-\(day).zip"
     }
 
     static func dayText(_ date: Date) -> String {
@@ -108,7 +108,7 @@ public enum PackageLayout {
     // MARK: - README.txt, per 12.2
 
     public static let readmeText = """
-        This ZIP file is an Empo backup package.
+        This ZIP file is an EmuRPG backup package.
 
         What is in it
         -------------
@@ -118,7 +118,7 @@ public enum PackageLayout {
                          game data.
           Data/          data that games share.
           Profiles/      touch control layouts.
-          Rescued Saves/ save files Empo found outside a game.
+          Rescued Saves/ save files EmuRPG found outside a game.
         Preferences/     app settings as JSON. iOS keeps settings in a
                          database with no file path, so they get one
                          here.
@@ -127,13 +127,13 @@ public enum PackageLayout {
 
         How to use it
         -------------
-        Empo can import this file. Open Empo, go to Backups, and use
+        EmuRPG can import this file. Open EmuRPG, go to Backups, and use
         "Import backup".
 
         You can also open this ZIP with any tool and copy the files
         yourself. Another launcher keeps its saves in a different
         place, so you may have to put each file where that launcher
-        looks for it. Empo gives you an open format. It does not
+        looks for it. EmuRPG gives you an open format. It does not
         convert the files for another launcher.
         """
 }

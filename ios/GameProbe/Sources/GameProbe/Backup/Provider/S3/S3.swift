@@ -467,7 +467,7 @@ public enum S3 {
     public static let addFormFields: [TargetFormField] = [
         TargetFormField(
             name: "label", label: screenText("Name"), hint: screenText("My bucket"),
-            note: screenText("The name Empo shows for this location."), group: screenText("Name")),
+            note: screenText("The name EmuRPG shows for this location."), group: screenText("Name")),
         TargetFormField(
             name: "address", label: screenText("Address"), hint: "https://s3.us-east-1.amazonaws.com",
             kind: .address, note: screenText("Your storage service lists this address as its S3 endpoint."),
@@ -479,7 +479,7 @@ public enum S3 {
         TargetFormField(
             name: "root", label: screenText("Folder (optional)"), hint: "backups",
             isRequired: false,
-            note: screenText("Empo makes its own Empo folder in here. Leave it empty to make it at the top of the bucket."),
+            note: screenText("EmuRPG makes its own Empo folder in here. Leave it empty to make it at the top of the bucket."),
             group: screenText("Bucket")),
         TargetFormField(
             name: "usesPathStyle", label: screenText("Bucket name in the address path"), kind: .toggle,

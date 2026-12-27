@@ -69,8 +69,8 @@ struct LanguagePicker: View {
             title: "Language",
             selection: $selection,
             description: selection == AppLanguage.atLaunch
-                ? Text("System uses your device's language when Empo has it, and English when it doesn't.")
-                : Text("Close Empo from the app switcher, then reopen it to use the new language.")
+                ? Text("System uses your device's language when EmuRPG has it, and English when it doesn't.")
+                : Text("Close EmuRPG from the app switcher, then reopen it to use the new language.")
                     .foregroundStyle(Color.brand)
         ) {
             ForEach(AppLanguage.allCases) { language in

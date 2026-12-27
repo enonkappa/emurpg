@@ -41,7 +41,7 @@ final class MacUpdates {
             return
         case .upToDate:
             alert.messageText = String(localized: "Up to date")
-            alert.informativeText = String(localized: "You have the newest version of Empo.")
+            alert.informativeText = String(localized: "You have the newest version of EmuRPG.")
         case .failed(let message):
             alert.messageText = message
         case .unknown, .checking:

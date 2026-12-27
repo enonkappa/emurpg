@@ -13,8 +13,6 @@ extension BackupProviderKind {
         case .webdav: return screenText("WebDAV server")
         }
     }
-
-    public var needsPlus: Bool { self != .iCloudDrive }
 }
 
 extension TargetDescriptor {
@@ -46,7 +44,6 @@ public enum TargetReach: Equatable, Sendable {
 public enum TargetRowState: Equatable, Sendable {
     case cannotOpen(TargetReach)
     case placeholder
-    case needsPlus
     case paused
     case needsSignIn
     case blockedByPermissions(reason: String)
@@ -55,7 +52,7 @@ public enum TargetRowState: Equatable, Sendable {
     case unreachable(UnreachableCause = .noAnswer)
     case current
 
-    /// 1 wins over 10.
+    /// 1 wins over 9.
     public var rank: Int {
         switch self {
         case .cannotOpen: return 1
@@ -63,11 +60,10 @@ public enum TargetRowState: Equatable, Sendable {
         case .paused: return 3
         case .needsSignIn: return 4
         case .blockedByPermissions: return 5
-        case .needsPlus: return 6
-        case .rejected: return 7
-        case .full: return 8
-        case .unreachable: return 9
-        case .current: return 10
+        case .rejected: return 6
+        case .full: return 7
+        case .unreachable: return 8
+        case .current: return 9
         }
     }
 
@@ -76,7 +72,7 @@ public enum TargetRowState: Equatable, Sendable {
     public var isProblem: Bool {
         switch self {
         case .needsSignIn, .blockedByPermissions, .rejected, .full, .unreachable: return true
-        case .cannotOpen, .placeholder, .needsPlus, .paused, .current: return false
+        case .cannotOpen, .placeholder, .paused, .current: return false
         }
     }
 }
@@ -88,14 +84,12 @@ public enum TargetRowAction: String, Equatable, Sendable {
     /// Backs up now, after the user made space or the server came
     /// back.
     case tryAgain
-    case getPlus
 
     public var label: String {
         switch self {
         case .signIn: return screenText("Sign in")
         case .resume: return screenText("Resume")
         case .tryAgain: return screenText("Try again")
-        case .getPlus: return screenText("Get Plus")
         }
     }
 }
@@ -114,7 +108,6 @@ public struct TargetRowFacts: Equatable, Sendable {
     /// How long ago the last run closed a snapshot here, in words
     /// the caller formatted, such as "2 minutes ago".
     public var lastSuccessText: String?
-    public var hasPlus: Bool
 
     public init(
         descriptor: TargetDescriptor,
@@ -122,8 +115,7 @@ public struct TargetRowFacts: Equatable, Sendable {
         failure: TargetFailure? = nil,
         failedAtText: String = "",
         supportsBackgroundTransfer: Bool = true,
-        lastSuccessText: String? = nil,
-        hasPlus: Bool = true
+        lastSuccessText: String? = nil
     ) {
         self.descriptor = descriptor
         self.reach = reach
@@ -131,7 +123,6 @@ public struct TargetRowFacts: Equatable, Sendable {
         self.failedAtText = failedAtText
         self.supportsBackgroundTransfer = supportsBackgroundTransfer
         self.lastSuccessText = lastSuccessText
-        self.hasPlus = hasPlus
     }
 }
 
@@ -179,7 +170,7 @@ public struct TargetRow: Equatable, Sendable {
 public enum TargetRowRules {
 
     /// The permanent line a foreground-only target carries, per 8.9.
-    public static let foregroundOnlyLine = screenText("Backs up only while Empo is open")
+    public static let foregroundOnlyLine = screenText("Backs up only while EmuRPG is open")
 
     /// The line an iCloud target shows while the runtime gate of 9.1
     /// answers nil.
@@ -203,10 +194,6 @@ public enum TargetRowRules {
             return .needsSignIn
         case .blockedByPermissions(let reason):
             return .blockedByPermissions(reason: reason)
-        case _ where facts.descriptor.provider.needsPlus && !facts.hasPlus:
-            // A restore needs a working sign-in, so the sign-in states
-            // above outrank this one.
-            return .needsPlus
         case .rejected(let message):
             return .rejected(message: message)
         case .full(let reason):
@@ -234,11 +221,9 @@ public enum TargetRowRules {
         case .cannotOpen(.iCloudDriveOff):
             return iCloudOffLine
         case .cannotOpen:
-            return screenText("This version of Empo can't use %@.", target.provider.serviceName)
+            return screenText("This version of EmuRPG can't use %@.", target.provider.serviceName)
         case .placeholder:
             return screenText("Sign in on this device to start")
-        case .needsPlus:
-            return screenText("Backups stopped. You can still restore.")
         case .paused:
             return screenText("Paused")
         case .needsSignIn:
@@ -268,8 +253,6 @@ public enum TargetRowRules {
         switch state {
         case .placeholder, .needsSignIn, .blockedByPermissions:
             return .signIn
-        case .needsPlus:
-            return .getPlus
         case .paused:
             return .resume
         case .full, .unreachable, .rejected:

@@ -38,7 +38,7 @@ public enum BackupNotificationAsk {
     public static let title = screenText("Know when a backup stops")
 
     public static let body =
-        screenText("Empo only notifies you when you need to fix something, like signing in again or freeing up space.")
+        screenText("EmuRPG only notifies you when you need to fix something, like signing in again or freeing up space.")
 
     public static let notNowLabel = screenText("Not now")
     public static let turnOnLabel = screenText("Turn on")

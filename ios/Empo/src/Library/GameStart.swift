@@ -26,7 +26,7 @@ struct GameStart {
         guard let container = game.container, let core = GameCores.core(forGameAt: container.gameURL) else {
             throw Failure(
                 errorDescription: String(
-                    localized: "Empo can't find the files of this game. Import it again."))
+                    localized: "EmuRPG can't find the files of this game. Import it again."))
         }
         guard let coreBinaryURL = core.binaryURL else {
             throw Failure(errorDescription: core.notInThisBuildMessage)

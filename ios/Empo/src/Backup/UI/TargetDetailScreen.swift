@@ -42,8 +42,6 @@ struct TargetDetailScreen: View {
         .task { gameNames = BackupGameNames().namesByGameKey() }
         .sheet(item: $sheets.presented, onDismiss: sheetClosed) { sheet in
             switch sheet {
-            case .plus:
-                PlusSheet()
             case .remove:
                 if let item {
                     RemoveTargetSheet(item: item) { deletesBackups in
@@ -119,14 +117,6 @@ struct TargetDetailScreen: View {
                     Button("Resume backups") { Task { await model.setPaused(false, targetId: targetId) } }
                 case .tryAgain:
                     Button("Try again") { model.backUpNow() }
-                case .getPlus:
-                    Button {
-                        sheets.show(.plus)
-                    } label: {
-                        Text("Get Empo Plus").frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.primary(size: .md))
-                    .plusShine(over: .capsule)
                 }
             }
         }
@@ -219,7 +209,7 @@ struct TargetDetailScreen: View {
             Text(
                 String(
                     localized:
-                        "Empo stops adding backups here at the storage limit. For a game over the second size, it asks whether to back up the whole game or only its saves."
+                        "EmuRPG stops adding backups here at the storage limit. For a game over the second size, it asks whether to back up the whole game or only its saves."
                 ))
         }
     }
@@ -249,7 +239,7 @@ struct TargetDetailScreen: View {
                 Text("\(count) waiting to be deleted")
                 Button("Back up and delete them now") { model.backUpNow() }
             } footer: {
-                Text("Empo deletes old backups during the next backup.")
+                Text("EmuRPG deletes old backups during the next backup.")
             }
         }
     }
@@ -347,14 +337,12 @@ private struct SizeLimitPicker: View {
 }
 
 private enum TargetDetailSheet: Identifiable {
-    case plus
     case remove
     case signIn
     case permission(PermissionCheckOutcomeSheet)
 
     var id: String {
         switch self {
-        case .plus: "plus"
         case .remove: "remove"
         case .signIn: "sign-in"
         case .permission(let outcome): "permission-" + outcome.id

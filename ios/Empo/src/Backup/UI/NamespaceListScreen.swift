@@ -134,7 +134,7 @@ private struct NamespaceDeleteSheet: View {
             SheetFootnote(confirmation.spaceLine)
             if failed {
                 Label(
-                    "Empo couldn't delete all of these backups. Try again.",
+                    "EmuRPG couldn't delete all of these backups. Try again.",
                     systemImage: "exclamationmark.triangle.fill"
                 )
                 .font(.footnote)

@@ -58,12 +58,12 @@ final class PackageExportModel {
                 phase = .failed(
                     String(
                         localized:
-                            "Empo couldn't read your backup choices for \(unread.gameName). Open the game's settings, tap Backup, and choose again."
+                            "EmuRPG couldn't read your backup choices for \(unread.gameName). Open the game's settings, tap Backup, and choose again."
                     ))
                 return
             } catch {
                 BackupLog.line("PackageExportModel", "The package plan failed: \(error)")
-                phase = .failed(String(localized: "Empo couldn't make this package. Try again."))
+                phase = .failed(String(localized: "EmuRPG couldn't make this package. Try again."))
                 return
             }
             guard !Task.isCancelled else { return }
@@ -119,7 +119,7 @@ final class PackageExportModel {
             case PackageBuildFailure.cancelled:
                 phase = .done
             default:
-                phase = .failed(String(localized: "Empo couldn't make this package. Try again."))
+                phase = .failed(String(localized: "EmuRPG couldn't make this package. Try again."))
             }
         }
     }
@@ -178,7 +178,7 @@ struct PackageExportSheet: View {
                 ProgressView(value: model.progress.fraction)
                     .progressViewStyle(.linear)
                 SheetFootnote(
-                    "Empo builds the file first. Files asks where to put it after that.")
+                    "EmuRPG builds the file first. Files asks where to put it after that.")
             case .saving:
                 ProgressView()
             case .choosing:

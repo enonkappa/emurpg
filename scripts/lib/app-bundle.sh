@@ -6,7 +6,7 @@
 # Source this file. require_release_bundle_id calls the fail function of the
 # caller.
 
-RELEASE_BUNDLE_ID="sh.mateo.empo"
+RELEASE_BUNDLE_ID="io.github.enonkappa.emurpg"
 
 # The entitlements name the app group as $(EMPO_APP_GROUP), and only a
 # signed Xcode build fills it in. The Files extension has the value.

@@ -392,7 +392,7 @@ final class PackageTests: XCTestCase {
             XCTAssertEqual($0 as? PackageRejection, .noManifest)
             XCTAssertEqual(
                 ($0 as? PackageRejection)?.line,
-                "This ZIP file is not an Empo backup package.")
+                "This ZIP file is not an EmuRPG backup package.")
         }
         XCTAssertThrowsError(
             try PackageSource(zip: root.appendingPathComponent("nothing.zip"), packageId: "p1")

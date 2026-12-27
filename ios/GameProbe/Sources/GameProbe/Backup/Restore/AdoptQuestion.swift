@@ -21,7 +21,7 @@ public enum AdoptQuestion {
         case startFresh = "start-fresh"
     }
 
-    public static let question = screenText("Empo found earlier backups from this device. Continue them?")
+    public static let question = screenText("EmuRPG found earlier backups from this device. Continue them?")
 
     public static func label(of answer: Answer) -> String {
         switch answer {

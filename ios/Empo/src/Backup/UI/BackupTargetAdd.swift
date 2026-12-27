@@ -44,7 +44,7 @@ enum BackupTargetAdd {
 
     static func dropbox(presenting screen: UIViewController) async -> Outcome {
         guard DropboxSignIn.isConfigured else {
-            return .failed(String(localized: "Dropbox isn't available in this version of Empo."))
+            return .failed(String(localized: "Dropbox isn't available in this version of EmuRPG."))
         }
         let descriptor = TargetDescriptor(
             id: UUID().uuidString,
@@ -69,7 +69,7 @@ enum BackupTargetAdd {
 
     static func googleDrive(presenting screen: UIViewController) async -> Outcome {
         guard GoogleDriveSignIn.isConfigured else {
-            return .failed(String(localized: "Google Drive isn't available in this version of Empo."))
+            return .failed(String(localized: "Google Drive isn't available in this version of EmuRPG."))
         }
         let descriptor = TargetDescriptor(
             id: UUID().uuidString,
@@ -324,7 +324,7 @@ enum BackupTargetAdd {
             result = try await BackupTargets.addAfterPermissionCheck(descriptor, provider: provider)
         } catch {
             BackupLog.line("BackupTargetAdd", "The check of \(descriptor.label) failed: \(error)")
-            return .failed(String(localized: "Empo couldn't check this location. Try again."))
+            return .failed(String(localized: "EmuRPG couldn't check this location. Try again."))
         }
         do {
             let store = try BackupRoot.openStateStore()
@@ -342,7 +342,7 @@ enum BackupTargetAdd {
     private static func line(of error: BackupProviderError) -> String {
         switch error {
         case .rejected(let message): return message
-        default: return String(localized: "Empo can't use this address. Check it and try again.")
+        default: return String(localized: "EmuRPG can't use this address. Check it and try again.")
         }
     }
 
@@ -351,17 +351,17 @@ enum BackupTargetAdd {
         case let error as BackupProviderError: return error.line(for: provider)
         case is BackupKeychain.Failure: return keychainFailedLine
         case AccountCheckFailure.otherAccount: return wrongAccountLine
-        default: return String(localized: "Empo couldn't finish the sign-in. Try again.")
+        default: return String(localized: "EmuRPG couldn't finish the sign-in. Try again.")
         }
     }
 
-    static let noSignInScreenLine = String(localized: "Empo couldn't show the sign-in page. Try again.")
+    static let noSignInScreenLine = String(localized: "EmuRPG couldn't show the sign-in page. Try again.")
     private static let openFailedLine = String(
-        localized: "Empo couldn't open this location after you signed in. Try again.")
+        localized: "EmuRPG couldn't open this location after you signed in. Try again.")
     private static let wrongAccountLine = String(
         localized:
             "This location uses a different account. Sign in with that account, or add this one as a new location."
     )
     private static let keychainFailedLine = String(
-        localized: "Empo couldn't save the sign-in on this device. Try again.")
+        localized: "EmuRPG couldn't save the sign-in on this device. Try again.")
 }

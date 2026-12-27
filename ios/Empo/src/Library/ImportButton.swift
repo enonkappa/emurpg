@@ -15,7 +15,7 @@ struct ImportButton: View {
                 return "Import game"
             case .validating:
                 return LocalizedStringResource(
-                    "Checking game", comment: "Import button while Empo checks the picked game")
+                    "Checking game", comment: "Import button while EmuRPG checks the picked game")
             case .multipleGames:
                 return LocalizedStringResource(
                     "Choose games", comment: "Import button when the import holds more than one game")

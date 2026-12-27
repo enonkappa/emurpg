@@ -67,7 +67,7 @@ enum BackupNetwork {
                     + "constrained \(path.isConstrained)")
             Task { @MainActor in BackupRunMonitor.shared.networkHold = holdLine }
         }
-        monitor.start(queue: DispatchQueue(label: "sh.mateo.empo.backup.path"))
+        monitor.start(queue: DispatchQueue(label: "io.github.enonkappa.emurpg.backup.path"))
         return monitor
     }()
 

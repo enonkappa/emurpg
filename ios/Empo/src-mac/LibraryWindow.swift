@@ -203,7 +203,7 @@ private struct LibraryAlerts: ViewModifier {
                 Text(warned.warning.message)
             }
             .alert(
-                "Empo can't run this game.",
+                "EmuRPG can't run this game.",
                 isPresented: isPresented($model.launchFailure),
                 presenting: model.launchFailure
             ) { _ in

@@ -255,7 +255,7 @@ actor WebDAVTarget: BackupProvider {
     /// `MOVE`, which is the commit of 8.2.
     private func commit(from: String, to: String) async throws(BackupProviderError) {
         guard let destination = server.url(path: to) else {
-            throw BackupProviderError.rejected(message: "Empo built no address for the server")
+            throw BackupProviderError.rejected(message: "EmuRPG built no address for the server")
         }
         let headers = [
             "Destination": destination.absoluteString,
@@ -308,7 +308,7 @@ actor WebDAVTarget: BackupProvider {
         // address never carries the password, per 8.11.
         if let refusal = server.refusal { throw refusal }
         guard let url = server.url(path: path) else {
-            throw BackupProviderError.rejected(message: "Empo built no address for the server")
+            throw BackupProviderError.rejected(message: "EmuRPG built no address for the server")
         }
         var request = URLRequest(url: url)
         request.httpMethod = method

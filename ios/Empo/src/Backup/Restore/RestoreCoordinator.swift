@@ -264,7 +264,7 @@ final class RestoreCoordinator {
             return .failed(
                 String(
                     localized:
-                        "Empo couldn't open its records on this device. Close Empo, open it again, then try again."
+                        "EmuRPG couldn't open its records on this device. Close EmuRPG, open it again, then try again."
                 ))
         }
 
@@ -306,7 +306,7 @@ final class RestoreCoordinator {
     }
 
     private static let settingsUnchangedLine =
-        String(localized: "Empo restored the backup, but your settings didn't change. Try again.")
+        String(localized: "EmuRPG restored the backup, but your settings didn't change. Try again.")
 
     /// From the tap on a game until the session counts as live, no
     /// restore may start.

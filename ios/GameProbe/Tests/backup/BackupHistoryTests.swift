@@ -19,7 +19,7 @@ final class BackupHistoryTests: XCTestCase {
         XCTAssertEqual(BackupHistoryState.of(run("crashed"), liveRunId: nil), .failed)
         XCTAssertEqual(
             BackupHistoryState.detail(of: run("crashed"), liveRunId: "live"),
-            "Empo closed before this backup finished.")
+            "EmuRPG closed before this backup finished.")
         XCTAssertNil(BackupHistoryState.detail(of: run("live"), liveRunId: "live"))
     }
 

@@ -19,7 +19,7 @@ enum BackupTaskScheduler {
     /// lists the same two under `BGTaskSchedulerPermittedIdentifiers`
     /// with `$(PRODUCT_BUNDLE_IDENTIFIER)` in front.
     private static var bundleId: String {
-        Bundle.main.bundleIdentifier ?? "sh.mateo.empo"
+        Bundle.main.bundleIdentifier ?? "io.github.enonkappa.emurpg"
     }
 
     static var nightlyIdentifier: String { "\(bundleId).backup.nightly" }

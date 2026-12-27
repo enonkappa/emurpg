@@ -24,31 +24,6 @@ final class HeldAnswer<Value> {
 @MainActor
 final class BackupStopTests: XCTestCase {
 
-    func testAPausedPassStopsWhileThePlusReadsDoNotAnswer() async {
-        let reads = HeldAnswer<Void>()
-        let started = expectation(description: "the Plus reads start")
-        let pass = BackupPass(readThePlus: {
-            started.fulfill()
-            await reads.value()
-        })
-        let stopped = expectation(description: "the pass stops")
-        let run = Task {
-            let result = await pass.runBackup(
-                scope: .dirtyGames, trigger: .sessionEndOrBackground, progress: nil)
-            stopped.fulfill()
-            return result
-        }
-        await fulfillment(of: [started], timeout: 5)
-        run.cancel()
-
-        await fulfillment(of: [stopped], timeout: 5)
-        reads.answer(())
-
-        let result = await run.value
-        XCTAssertFalse(result.didFinish)
-        XCTAssertTrue(result.targets.isEmpty)
-    }
-
     func testAPausedPassStopsWhileALocationDoesNotOpen() async throws {
         let files = [
             BackupRoot.layout.targetsFile,
@@ -72,7 +47,6 @@ final class BackupStopTests: XCTestCase {
         let started = expectation(description: "a location starts to open")
         started.assertForOverFulfill = false
         let pass = BackupPass(
-            readThePlus: {},
             openTheProvider: { _ in
                 started.fulfill()
                 return await opening.value()

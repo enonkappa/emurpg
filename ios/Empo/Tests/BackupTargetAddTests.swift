@@ -64,7 +64,7 @@ final class BackupTargetAddTests: XCTestCase {
             return XCTFail("the add did not fail: \(String(describing: outcome))")
         }
         XCTAssertEqual(
-            line, "Empo couldn't reach this address. Check it and your connection, then try again.")
+            line, "EmuRPG couldn't reach this address. Check it and your connection, then try again.")
     }
 }
 

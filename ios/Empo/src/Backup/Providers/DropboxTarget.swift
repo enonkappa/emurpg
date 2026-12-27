@@ -139,7 +139,7 @@ actor DropboxTarget: BackupProvider, AccountReading {
                 throw Self.error(answer)
             }
             guard let page = Dropbox.page(fromBody: answer.body) else {
-                throw BackupProviderError.rejected(message: "Dropbox sent a reply Empo can't read")
+                throw BackupProviderError.rejected(message: "Dropbox sent a reply EmuRPG can't read")
             }
             pages.append(page)
             guard page.hasMore else { break }
@@ -376,7 +376,7 @@ actor DropboxTarget: BackupProvider, AccountReading {
         _ endpoint: Dropbox.Endpoint
     ) throws(BackupProviderError) -> URLRequest {
         guard let url = endpoint.url else {
-            throw BackupProviderError.rejected(message: "Empo built no URL for \(endpoint)")
+            throw BackupProviderError.rejected(message: "EmuRPG built no URL for \(endpoint)")
         }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
@@ -388,7 +388,7 @@ actor DropboxTarget: BackupProvider, AccountReading {
         _ endpoint: Dropbox.Endpoint, argument: String
     ) throws(BackupProviderError) -> URLRequest {
         guard let url = endpoint.url else {
-            throw BackupProviderError.rejected(message: "Empo built no URL for \(endpoint)")
+            throw BackupProviderError.rejected(message: "EmuRPG built no URL for \(endpoint)")
         }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
@@ -427,7 +427,7 @@ actor DropboxTarget: BackupProvider, AccountReading {
             let data = try? JSONSerialization.data(withJSONObject: value, options: [.sortedKeys]),
             let text = String(bytes: data, encoding: .utf8)
         else {
-            throw .rejected(message: String(localized: "Empo couldn't send a request to Dropbox. Try again."))
+            throw .rejected(message: String(localized: "EmuRPG couldn't send a request to Dropbox. Try again."))
         }
         return text
     }

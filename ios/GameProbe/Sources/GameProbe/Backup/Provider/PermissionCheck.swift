@@ -101,7 +101,7 @@ public enum PermissionCheck {
     public static let probeContents = Data("empo permission check".utf8)
 
     public static let localWriteFailedMessage =
-        screenText("Empo couldn't save a test file on this device. Try again.")
+        screenText("EmuRPG couldn't save a test file on this device. Try again.")
 
     /// A probe path under the fixed root of 8.7.
     ///

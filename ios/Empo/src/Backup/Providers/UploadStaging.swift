@@ -89,6 +89,6 @@ enum UploadStaging {
         return .rejected(
             message: error.isOutOfSpace
                 ? String(localized: "This device is full. Free up space, then try again.")
-                : String(localized: "Empo couldn't prepare the upload on this device. Try again."))
+                : String(localized: "EmuRPG couldn't prepare the upload on this device. Try again."))
     }
 }

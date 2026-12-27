@@ -103,7 +103,7 @@ final class ErrorReportsBeforeSendTests: XCTestCase {
 
     func testDropsTheInstallIDOfALog() {
         let log = SentryLog(
-            level: .warn, body: "The game ended while Empo was in the background.",
+            level: .warn, body: "The game ended while EmuRPG was in the background.",
             attributes: ["user.id": .init(string: "install"), "runner": .init(string: "process")])
         let sent = ErrorReports.beforeSendLog(log)
         XCTAssertNil(sent?.attributes["user.id"])

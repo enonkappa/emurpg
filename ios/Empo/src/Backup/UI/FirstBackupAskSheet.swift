@@ -32,7 +32,7 @@ struct FirstBackupAskSheet: View {
                 SheetBodyText(
                     String(
                         localized:
-                            "Empo couldn't read your backup choices for \(model.gameName), so it's asking again."
+                            "EmuRPG couldn't read your backup choices for \(model.gameName), so it's asking again."
                     ),
                     naming: model.gameName)
             }

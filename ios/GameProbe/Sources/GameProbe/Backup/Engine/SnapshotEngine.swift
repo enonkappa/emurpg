@@ -159,7 +159,7 @@ public actor SnapshotEngine {
                 context, startedAt: startedAt,
                 stop: Task.isCancelled
                     ? .paused
-                    : .rejected(message: screenText("Empo couldn't read a save file on this device.")))
+                    : .rejected(message: screenText("EmuRPG couldn't read a save file on this device.")))
         }
         return finish(context, startedAt: startedAt, stop: nil)
     }

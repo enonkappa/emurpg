@@ -39,26 +39,26 @@ enum ArchiveExtractor {
             case .openFailed:
                 return String(
                     localized:
-                        "Empo couldn't open this archive. It may be incomplete. Download the game again, then import it."
+                        "EmuRPG couldn't open this archive. It may be incomplete. Download the game again, then import it."
                 )
             case .readFailed:
                 return String(
                     localized:
-                        "Empo couldn't read this archive. It may be damaged. Download the game again, then import it."
+                        "EmuRPG couldn't read this archive. It may be damaged. Download the game again, then import it."
                 )
             case .writeFailed:
                 #if os(macOS)
                 return String(
-                    localized: "Empo couldn't write the game to this Mac. Free up space, then import again.")
+                    localized: "EmuRPG couldn't write the game to this Mac. Free up space, then import again.")
                 #else
                 return String(
                     localized:
-                        "Empo couldn't write the game to your device. Free up space, then import again.")
+                        "EmuRPG couldn't write the game to your device. Free up space, then import again.")
                 #endif
             case .pathEscape:
                 return String(
                     localized:
-                        "This archive looks unsafe, so Empo stopped the import. Get the game from a source you trust."
+                        "This archive looks unsafe, so EmuRPG stopped the import. Get the game from a source you trust."
                 )
             case .cancelled:
                 return String(localized: "Import stopped.")
@@ -550,7 +550,7 @@ enum ArchiveExtractor {
     private static func openFailureMessage(_ reader: OpaquePointer, archiveURL: URL) -> String {
         if Format(extension: archiveURL.pathExtension) == .exeSfx {
             return "\(archiveURL.lastPathComponent) does not look like a "
-                + "self-extracting archive. Empo can import only .exe files "
+                + "self-extracting archive. EmuRPG can import only .exe files "
                 + "that unpack themselves (CAB, 7z, RAR, or zip based)."
         }
         return errorString(reader) ?? "Cannot open archive"

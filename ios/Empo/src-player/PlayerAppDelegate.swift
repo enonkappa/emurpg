@@ -94,7 +94,7 @@ final class PlayerAppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValida
                     }
                 }
             } catch {
-                NSLog("[player] cannot read settings changes from Empo: %@", "\(error)")
+                NSLog("[player] cannot read settings changes from EmuRPG: %@", "\(error)")
             }
         }
     }
@@ -456,7 +456,7 @@ final class PlayerAppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValida
         let empo = Bundle.main.bundleURL.deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent()
         NSApp.orderFrontStandardAboutPanel(options: [
-            .applicationName: "Empo",
+            .applicationName: "EmuRPG",
             .applicationIcon: NSWorkspace.shared.icon(forFile: empo.path),
         ])
     }

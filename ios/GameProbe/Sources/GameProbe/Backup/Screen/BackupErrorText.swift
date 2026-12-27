@@ -25,18 +25,18 @@ extension BackupProviderError {
             case .webdav:
                 return screenText("This account can't write to that folder. Check its rights on the server.")
             case .iCloudDrive:
-                return screenText("Empo can't write to iCloud Drive. Turn on iCloud Drive for Empo in the Settings app.")
+                return screenText("EmuRPG can't write to iCloud Drive. Turn on iCloud Drive for EmuRPG in the Settings app.")
             case .dropbox, .googleDrive:
-                return screenText("Empo can't write to its %@ folder. Sign in again and allow all the access Empo asks for.", service)
+                return screenText("EmuRPG can't write to its %@ folder. Sign in again and allow all the access EmuRPG asks for.", service)
             }
         case .outOfSpace:
             return screenText("%@ is full. Make space, then try again.", service)
         case .offline:
             switch provider {
             case .s3, .webdav:
-                return screenText("Empo couldn't reach this address. Check it and your connection, then try again.")
+                return screenText("EmuRPG couldn't reach this address. Check it and your connection, then try again.")
             case .iCloudDrive, .dropbox, .googleDrive:
-                return screenText("Empo couldn't reach %@. Check your connection, then try again.", service)
+                return screenText("EmuRPG couldn't reach %@. Check your connection, then try again.", service)
             }
         case .serverError:
             return screenText("The server had an error. Try again later.")
@@ -45,11 +45,11 @@ extension BackupProviderError {
         case .notFound:
             switch provider {
             case .s3:
-                return screenText("Empo couldn't find the bucket. Check its name and region.")
+                return screenText("EmuRPG couldn't find the bucket. Check its name and region.")
             case .webdav:
-                return screenText("Empo couldn't find that folder on the server. Check the address.")
+                return screenText("EmuRPG couldn't find that folder on the server. Check the address.")
             case .iCloudDrive, .dropbox, .googleDrive:
-                return screenText("Empo couldn't find its folder on %@. Try again.", service)
+                return screenText("EmuRPG couldn't find its folder on %@. Try again.", service)
             }
         case .rejected(let message):
             return message
@@ -71,10 +71,10 @@ extension PermissionCheckStep {
 
     var failedLine: String {
         switch self {
-        case .write: return screenText("Empo couldn't save a test file.")
-        case .list: return screenText("Empo couldn't find the test file it saved.")
-        case .delete: return screenText("Empo couldn't delete the test file it saved.")
-        case .freeSpace: return screenText("Empo couldn't read the free space.")
+        case .write: return screenText("EmuRPG couldn't save a test file.")
+        case .list: return screenText("EmuRPG couldn't find the test file it saved.")
+        case .delete: return screenText("EmuRPG couldn't delete the test file it saved.")
+        case .freeSpace: return screenText("EmuRPG couldn't read the free space.")
         }
     }
 }

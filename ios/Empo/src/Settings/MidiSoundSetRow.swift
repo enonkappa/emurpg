@@ -49,7 +49,7 @@ struct MidiSoundSetPicker: View {
                         "Where a MIDI sound set comes from. Read by VoiceOver, and the title of the menu part with imported sound sets."
                 )
             case .bundled:
-                Text("Comes with Empo", comment: "Where a MIDI sound set comes from. Read by VoiceOver.")
+                Text("Comes with EmuRPG", comment: "Where a MIDI sound set comes from. Read by VoiceOver.")
             }
         }
     }

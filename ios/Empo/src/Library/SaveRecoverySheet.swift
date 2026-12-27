@@ -103,7 +103,7 @@ private struct SaveRecoverySheet: View {
         ) {
             SheetBodyText(
                 LocalizedStringResource(
-                    "A bug in earlier versions of Empo renamed save files on this device, so games showed only \"New Game\". Empo restored the most recent save for each game below.",
+                    "A bug in earlier versions of EmuRPG renamed save files on this device, so games showed only \"New Game\". EmuRPG restored the most recent save for each game below.",
                     comment: "\"New Game\" is the menu item a game shows when it finds no save."
                 )
             )
@@ -124,7 +124,7 @@ private struct SaveRecoverySheet: View {
             }
 
             SheetFootnote(
-                "Empo kept the renamed copies as backups. If a restored save isn't the one you wanted, tap Files on that game to find them."
+                "EmuRPG kept the renamed copies as backups. If a restored save isn't the one you wanted, tap Files on that game to find them."
             )
         } footer: {
             SheetPrimaryButton("Done") { isPresented = false }

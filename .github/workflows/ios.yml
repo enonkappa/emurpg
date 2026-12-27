@@ -14,12 +14,13 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: ios-${{ github.ref }}
-  cancel-in-progress: true
+env:
+  # The first EasyRPG core release does not exist yet.
+  EMPO_CORES: MkxpCore Psdk25Core Psdk30Core Psdk32Core Psdk33Core MvmzCore
 
 jobs:
   ipa:
+    name: Unsigned .ipa
     runs-on: xcode-27
     timeout-minutes: 90
     steps:
@@ -37,3 +38,75 @@ jobs:
         with:
           name: EmuRPG-ipa
           path: build/ipa/EmuRPG.ipa
+
+  package-tests:
+    name: GameProbe tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-swift
+      - name: Install SQLite headers
+        run: |
+          [ -f /usr/include/sqlite3.h ] && exit 0
+          sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+      - run: scripts/run-swift-tests.sh ios/GameProbe
+
+  simulator:
+    name: App tests and test games
+    runs-on: xcode-27
+    timeout-minutes: 90
+    env:
+      DERIVED_DATA: ${{ github.workspace }}/build/DerivedData-simulator
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prepare-xcode-project
+      # The boot takes minutes, so it goes on during the build.
+      - name: Boot a Simulator
+        timeout-minutes: 10
+        run: |
+          read -r RUNTIME DEVICE < <(xcrun simctl list runtimes available -j | jq -r '
+            [.runtimes[] | select(.platform == "iOS")] | max_by(.version | split(".") | map(tonumber)) |
+            "\(.identifier) \([.supportedDeviceTypes[] | select(.productFamily == "iPhone")] | max_by(.minRuntimeVersion) | .identifier)"')
+          UDID="$(xcrun simctl create EmuRPG "$DEVICE" "$RUNTIME")"
+          echo "SIM_UDID=$UDID" >>"$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+      - name: Build the app and its tests
+        id: build
+        working-directory: ios/Empo
+        run: |
+          mkdir -p ../../build
+          xcodebuild -project Empo.xcodeproj -scheme Empo \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$DERIVED_DATA" \
+            ARCHS=arm64 EMPO_CORES="$EMPO_CORES" build-for-testing >../../build/simulator.log 2>&1 || {
+            grep -E 'error:|fatal:|Undefined symbol|ld: ' ../../build/simulator.log | sort -u | head -80
+            tail -n 30 ../../build/simulator.log
+            exit 1
+          }
+      - name: Play the test games
+        if: contains(env.EMPO_CORES, 'EasyRpgCore')
+        timeout-minutes: 15
+        run: |
+          xcrun simctl bootstatus "$SIM_UDID" -b >/dev/null
+          scripts/simulator-smoke.sh "$SIM_UDID" \
+            "$DERIVED_DATA/Build/Products/Debug-iphonesimulator/Empo.app" build/screens
+      - name: App tests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        working-directory: ios/Empo
+        timeout-minutes: 30
+        run: |
+          set -o pipefail
+          xcodebuild -project Empo.xcodeproj -scheme Empo \
+            -destination "id=$SIM_UDID" -derivedDataPath "$DERIVED_DATA" \
+            test-without-building 2>&1 | tail -n 200
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: simulator
+          path: |
+            build/screens
+            build/simulator.log
+          if-no-files-found: ignore

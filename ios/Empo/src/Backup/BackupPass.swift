@@ -10,16 +10,13 @@ final class BackupPass: BackupRunning {
 
     static let shared = BackupPass()
 
-    private let readThePlus: @MainActor () async -> Void
     private let openTheProvider: @MainActor (TargetDescriptor) async -> (any BackupProvider)?
 
     init(
-        readThePlus: @escaping @MainActor () async -> Void = { await EmpoPlus.shared.refresh() },
         openTheProvider: @escaping @MainActor (TargetDescriptor) async -> (any BackupProvider)? = {
             await BackupTargets.provider(for: $0)
         }
     ) {
-        self.readThePlus = readThePlus
         self.openTheProvider = openTheProvider
     }
 
@@ -28,8 +25,6 @@ final class BackupPass: BackupRunning {
     func runBackup(
         scope: BackupScanScope, trigger: BackupTrigger, progress: Progress?
     ) async -> BackupPassResult {
-        // The Patreon server can take a minute to answer, and a removal waits for the pause.
-        await Self.waitUnlessCancelled(readThePlus)
         guard !Task.isCancelled else { return BackupPassResult() }
         let targets = BackupTargets.writable()
         guard !targets.isEmpty else {
@@ -236,7 +231,7 @@ final class BackupPass: BackupRunning {
         try conflicts.write(applicationSupport: BackupRoot.layout.applicationSupport)
     }
 
-    /// Other callers share the Plus reads and the providers, so a pause ends the wait and the work
+    /// Other callers share the providers, so a pause ends the wait and the work
     /// goes on. A pause answers `nil`.
     @discardableResult
     private static func waitUnlessCancelled<Value: Sendable>(

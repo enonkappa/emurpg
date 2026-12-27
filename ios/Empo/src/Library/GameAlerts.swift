@@ -30,11 +30,11 @@ struct DeleteGameAlerts: ViewModifier {
                 } else {
                     #if os(macOS)
                     Text(
-                        "This deletes \"\(game.title)\" from this Mac. Empo moves the saves it recognizes to Rescued Saves. Saves it doesn't recognize are deleted with the game. You can't undo this."
+                        "This deletes \"\(game.title)\" from this Mac. EmuRPG moves the saves it recognizes to Rescued Saves. Saves it doesn't recognize are deleted with the game. You can't undo this."
                     )
                     #else
                     Text(
-                        "This deletes \"\(game.title)\" from your device. Empo moves the saves it recognizes to Rescued Saves. Saves it doesn't recognize are deleted with the game. You can't undo this."
+                        "This deletes \"\(game.title)\" from your device. EmuRPG moves the saves it recognizes to Rescued Saves. Saves it doesn't recognize are deleted with the game. You can't undo this."
                     )
                     #endif
                 }
@@ -63,7 +63,7 @@ struct DeleteGameAlerts: ViewModifier {
                 #endif
             } message: { game in
                 Text(
-                    "Empo couldn't move the saves for \"\(game.title)\" to Rescued Saves. Free up space and delete again, or delete now and lose those saves. You can't undo this."
+                    "EmuRPG couldn't move the saves for \"\(game.title)\" to Rescued Saves. Free up space and delete again, or delete now and lose those saves. You can't undo this."
                 )
             }
     }
@@ -117,7 +117,7 @@ struct StopValidationAlert: ViewModifier {
     }
 
     private var message: Text {
-        Text("Empo is still checking this game. If you stop now, Empo won't import it.")
+        Text("EmuRPG is still checking this game. If you stop now, EmuRPG won't import it.")
     }
 }
 

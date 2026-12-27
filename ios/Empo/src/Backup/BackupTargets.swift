@@ -42,8 +42,7 @@ enum BackupTargets {
 
     /// Restores use `load()`, so they still read from every target.
     static func writable() -> [TargetDescriptor] {
-        let hasPlus = EmpoPlus.shared.hasPlus
-        return load().filter { !$0.isPaused && (hasPlus || !$0.provider.needsPlus) }
+        load().filter { !$0.isPaused }
     }
 
     /// Changes the targets on the file and not on a copy.

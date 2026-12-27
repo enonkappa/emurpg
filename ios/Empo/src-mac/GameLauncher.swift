@@ -38,7 +38,7 @@ final class GameLauncher {
         let liveChanges: FileHandle
         /// A write to a full pipe waits until Empo Player reads, so the
         /// writes run here and not on the main thread.
-        let liveChangesQueue = DispatchQueue(label: "sh.mateo.empo.live-settings")
+        let liveChangesQueue = DispatchQueue(label: "io.github.enonkappa.emurpg.live-settings")
         var showedError = false
         var saveLoad: SaveLoad?
 

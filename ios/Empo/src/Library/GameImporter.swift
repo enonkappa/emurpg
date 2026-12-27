@@ -85,7 +85,7 @@ enum GameImporter {
             throw GameImportValidator.ImportError.unsupportedRuntime(
                 String(
                     localized:
-                        "This JoiPlay archive uses \"\(type)\", which Empo can't run. Empo imports only JoiPlay archives of \(games).",
+                        "This JoiPlay archive uses \"\(type)\", which EmuRPG can't run. EmuRPG imports only JoiPlay archives of \(games).",
                     comment:
                         "First placeholder: the game type the archive names. Second: a list of game kinds, such as \"RPG Maker XP, VX, and VX Ace games\"."
                 )

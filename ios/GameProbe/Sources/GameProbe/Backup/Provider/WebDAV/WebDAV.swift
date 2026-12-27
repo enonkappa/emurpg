@@ -369,21 +369,21 @@ public enum WebDAV {
     public static let addFormFields: [TargetFormField] = [
         TargetFormField(
             name: "label", label: screenText("Name"), hint: screenText("My server"),
-            note: screenText("The name Empo shows for this location."), group: screenText("Name")),
+            note: screenText("The name EmuRPG shows for this location."), group: screenText("Name")),
         TargetFormField(
             name: "address", label: screenText("Address"),
             hint: "https://cloud.example.com/remote.php/dav/files/you", kind: .address,
             note: screenText("The WebDAV address your server shows in its settings."), group: screenText("Server")),
         TargetFormField(
             name: "root", label: screenText("Folder (optional)"), hint: "backups", isRequired: false,
-            note: screenText("Empo makes its own Empo folder in here. Leave it empty to make it at the address itself."),
+            note: screenText("EmuRPG makes its own Empo folder in here. Leave it empty to make it at the address itself."),
             group: screenText("Server")),
         TargetFormField(
             name: "username", label: screenText("User name"), hint: "you", kind: .userName,
             group: screenText("Sign-in")),
         TargetFormField(
             name: "password", label: screenText("Password"), kind: .password,
-            note: screenText("If your server uses two-step sign-in, make an app password for Empo."),
+            note: screenText("If your server uses two-step sign-in, make an app password for EmuRPG."),
             group: screenText("Sign-in")),
     ]
 }

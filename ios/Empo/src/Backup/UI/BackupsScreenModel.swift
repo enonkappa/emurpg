@@ -157,8 +157,7 @@ final class BackupsScreenModel {
                 failure: status?.lastFailure?.failure,
                 failedAtText: (status?.lastFailure?.at).map(BackupText.when) ?? "",
                 supportsBackgroundTransfer: backgroundTransfer[descriptor.id] ?? true,
-                lastSuccessText: Self.lastSuccess(of: descriptor.id, in: runs),
-                hasPlus: EmpoPlus.shared.hasPlus)
+                lastSuccessText: Self.lastSuccess(of: descriptor.id, in: runs))
             facts.append(row)
             items.append(
                 BackupTargetItem(
@@ -209,7 +208,7 @@ final class BackupsScreenModel {
     var canBackUpNow: Bool {
         targets.contains {
             switch $0.row.state {
-            case .cannotOpen, .placeholder, .paused, .needsPlus: false
+            case .cannotOpen, .placeholder, .paused: false
             default: true
             }
         }
@@ -333,7 +332,7 @@ final class BackupsScreenModel {
             } catch {
                 BackupLog.line("BackupsScreenModel", "deleting the backups of \(targetId) failed: \(error)")
                 readTheRows(backgroundTransfer: lastBackgroundTransfer)
-                return String(localized: "Empo couldn't delete all of these backups. Try again.")
+                return String(localized: "EmuRPG couldn't delete all of these backups. Try again.")
             }
         }
         do {
@@ -356,7 +355,7 @@ final class BackupsScreenModel {
         } catch {
             BackupLog.line("BackupsScreenModel", "removing \(targetId) failed: \(error)")
             readTheRows(backgroundTransfer: lastBackgroundTransfer)
-            return String(localized: "Empo couldn't remove this location. Try again.")
+            return String(localized: "EmuRPG couldn't remove this location. Try again.")
         }
         readTheRows(backgroundTransfer: lastBackgroundTransfer)
         return nil
@@ -370,7 +369,7 @@ final class BackupsScreenModel {
     func deleteNamespace(_ namespaceId: String, targetId: String) async throws {
         guard let descriptor = targets.first(where: { $0.id == targetId })?.descriptor,
             let provider = await BackupTargets.provider(for: descriptor)
-        else { throw BackupProviderError.rejected(message: "Empo couldn't open \(targetId)") }
+        else { throw BackupProviderError.rejected(message: "EmuRPG couldn't open \(targetId)") }
         let paths = BackupNamespacePaths(root: descriptor.root, namespaceId: namespaceId)
         defer { Task { await refresh() } }
         try await provider.deleteEverything(under: paths.namespacePrefix + "/")

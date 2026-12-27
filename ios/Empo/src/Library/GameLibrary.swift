@@ -386,7 +386,7 @@ class GameLibrary {
         } catch GameImportValidator.ImportError.unsupportedRuntime(let reason) {
             return reason
         } catch {}
-        return String(localized: "Empo can't read this game's files. Delete it, then import it again.")
+        return String(localized: "EmuRPG can't read this game's files. Delete it, then import it again.")
     }
 
     /// True when the game runs, or waits paused, so its folder must stay.

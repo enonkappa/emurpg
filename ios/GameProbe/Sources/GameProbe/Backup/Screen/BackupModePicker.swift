@@ -74,7 +74,7 @@ public enum BackupModePicker {
     public static let skipLabel = screenText("Skip")
 
     public static func skipLine(gameName: String) -> String {
-        screenText("If you skip, Empo doesn't back up %@ until you choose. "
+        screenText("If you skip, EmuRPG doesn't back up %@ until you choose. "
             + "You can choose later in the game's settings, under Backup.", gameName)
     }
 }

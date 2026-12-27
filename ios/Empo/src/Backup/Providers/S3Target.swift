@@ -161,7 +161,7 @@ actor S3Target: BackupProvider {
             try check(answer)
             guard let page = S3.page(fromBody: answer.body) else {
                 throw BackupProviderError.rejected(
-                    message: "the bucket sent a reply Empo can't read")
+                    message: "the bucket sent a reply EmuRPG can't read")
             }
             pages.append(page)
             guard page.hasMore, let next = page.nextContinuationToken else { break }
@@ -406,7 +406,7 @@ actor S3Target: BackupProvider {
     ) throws(BackupProviderError) -> URLRequest {
         if let refusal = bucket.refusal { throw refusal }
         guard let url = bucket.url(key: key, query: query), let host = bucket.hostHeader else {
-            throw BackupProviderError.rejected(message: "Empo built no address for the bucket")
+            throw BackupProviderError.rejected(message: "EmuRPG built no address for the bucket")
         }
 
         let payloadHash = body.map { ContentHash.hex(of: $0) } ?? S3SigV4.emptyPayloadHash
@@ -440,7 +440,7 @@ actor S3Target: BackupProvider {
     ) throws(BackupProviderError) -> URL {
         if let refusal = bucket.refusal { throw refusal }
         guard let scheme = bucket.scheme, let host = bucket.host else {
-            throw BackupProviderError.rejected(message: "Empo built no address for the bucket")
+            throw BackupProviderError.rejected(message: "EmuRPG built no address for the bucket")
         }
         guard
             let presigned = S3SigV4.presign(
@@ -454,7 +454,7 @@ actor S3Target: BackupProvider {
                 region: bucket.region,
                 date: Date())
         else {
-            throw BackupProviderError.rejected(message: "Empo built no address for the bucket")
+            throw BackupProviderError.rejected(message: "EmuRPG built no address for the bucket")
         }
         return presigned.url
     }

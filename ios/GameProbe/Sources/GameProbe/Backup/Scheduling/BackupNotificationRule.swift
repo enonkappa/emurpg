@@ -67,7 +67,7 @@ public enum BackupNotificationRule {
             return screenText("Sign in to %@ again. Your backups are waiting.", targetLabel)
         case .targetBlocked:
             return screenText(
-                "%@ is full. Free up space on it, or raise its storage limit in Empo.", targetLabel)
+                "%@ is full. Free up space on it, or raise its storage limit in EmuRPG.", targetLabel)
         case .deviceStorageLow:
             return screenText("%@ storage is low. Free up space to keep backing up.", deviceName)
         }

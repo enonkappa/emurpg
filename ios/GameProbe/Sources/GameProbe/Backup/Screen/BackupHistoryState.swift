@@ -24,7 +24,7 @@ public enum BackupHistoryState: Equatable, Sendable {
     /// live run is a run the process did not live to finish.
     public static func detail(of run: BackupRunRecord, liveRunId: String?) -> String? {
         guard let end = run.end else {
-            return run.id == liveRunId ? nil : screenText("Empo closed before this backup finished.")
+            return run.id == liveRunId ? nil : screenText("EmuRPG closed before this backup finished.")
         }
         return end.detail
     }

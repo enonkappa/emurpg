@@ -23,7 +23,7 @@ struct SaveFileEditorView: View {
         List {
             Section {
                 if shown.entries.isEmpty {
-                    Text("Empo found no save file in this game yet.")
+                    Text("EmuRPG found no save file in this game yet.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -34,7 +34,7 @@ struct SaveFileEditorView: View {
                 Text(
                     String(
                         localized:
-                            "A save file joins this list on its own. Add one Empo missed, and it stays whatever Empo detects later."
+                            "A save file joins this list on its own. Add one EmuRPG missed, and it stays whatever EmuRPG detects later."
                     )
                 )
             }
@@ -87,7 +87,7 @@ struct SaveFileEditorView: View {
     /// The label of the source that found the file, per 3.6.
     private static func label(of source: DetectionSource) -> String {
         switch source {
-        case .classifier: return String(localized: "Empo found it")
+        case .classifier: return String(localized: "EmuRPG found it")
         case .runtimeWatch: return String(localized: "The game wrote it")
         case .manualMark: return String(localized: "You added it")
         }

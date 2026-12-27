@@ -492,22 +492,22 @@ struct PlayerView: View {
     ) -> LocalizedStringResource? {
         switch manifest {
         case .newerVersion:
-            return "This game's controls need a newer version of Empo. Update Empo to use them."
+            return "This game's controls need a newer version of EmuRPG. Update EmuRPG to use them."
         case .errors(let count):
-            return "This game's controls file has \(count) errors, so Empo used its own layout."
+            return "This game's controls file has \(count) errors, so EmuRPG used its own layout."
         case nil:
             break
         }
         switch profile {
         case .newerVersion:
-            return "This layout profile needs a newer version of Empo. Update Empo to use it."
+            return "This layout profile needs a newer version of EmuRPG. Update EmuRPG to use it."
         case .errors(let count):
-            return "Your layout profile has \(count) errors, so Empo used its own layout."
+            return "Your layout profile has \(count) errors, so EmuRPG used its own layout."
         case nil:
             break
         }
         if pinFellThrough {
-            return "That layout profile is gone, so this game is using the Empo default."
+            return "That layout profile is gone, so this game is using the EmuRPG default."
         }
         return nil
     }

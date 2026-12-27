@@ -25,7 +25,7 @@ struct AddButtonSheet: View {
                         .foregroundStyle(.secondary)
                     }
                 }
-                Section("Empo actions") {
+                Section("EmuRPG actions") {
                     ForEach(EmpoActionCatalog.all.filter(\.touchValid), id: \.id) { action in
                         actionRow(for: action)
                     }
@@ -507,7 +507,7 @@ struct ControlsEditDialogs: ViewModifier {
         if case .pinnedProfile(let name) = layout.provenance {
             return "Stop using \(name)?"
         }
-        return layout.hasManifestTouchSection ? "Reset to game default?" : "Reset to Empo default?"
+        return layout.hasManifestTouchSection ? "Reset to game default?" : "Reset to EmuRPG default?"
     }
 
     private var resetActionTitle: LocalizedStringResource {

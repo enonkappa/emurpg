@@ -40,7 +40,7 @@ struct GameCoresView: View {
                 }
             } footer: {
                 Text(
-                    "Each core runs the games named under it. Empo picks the core a game needs when you start it."
+                    "Each core runs the games named under it. EmuRPG picks the core a game needs when you start it."
                 )
             }
         }

@@ -58,14 +58,11 @@ struct BackupsScreen: View {
         .task { readTheUnsavedPackage() }
         .refreshable { await model.refresh() }
         .signInFailureAlert($signInFailure)
-        .onChange(of: EmpoPlus.shared.hasPlus) { Task { await model.refresh() } }
         .sheet(item: $sheets.presented, onDismiss: sheetClosed, content: content)
     }
 
     @ViewBuilder private func content(_ sheet: BackupsSheet) -> some View {
         switch sheet {
-        case .plus:
-            PlusSheet()
         case .export:
             PackageExportSheet(source: .library)
         case .zipPicker:
@@ -233,7 +230,7 @@ struct BackupsScreen: View {
         case .damaged:
             Section {
                 question(
-                    String(localized: "Empo can't read your list of locations."),
+                    String(localized: "EmuRPG can't read your list of locations."),
                     note: String(
                         localized:
                             "Your backups are still there. Add your locations again to keep backing up."))
@@ -247,7 +244,7 @@ struct BackupsScreen: View {
         case .didNotOpen:
             Section {
                 question(
-                    String(localized: "Empo can't read your list of locations."),
+                    String(localized: "EmuRPG can't read your list of locations."),
                     note: String(localized: "Your backups are still there."))
                 Button("Try again") {
                     Task { await model.refresh() }
@@ -308,16 +305,10 @@ struct BackupsScreen: View {
                         TargetRowView(row: item.row, target: item.descriptor)
                         Spacer(minLength: 0)
                         if let action = item.row.action {
-                            if action == .getPlus {
-                                Button(action.label) { Task { await press(action, on: item) } }
-                                    .buttonStyle(.primary(size: .sm))
-                                    .plusShine(over: .capsule)
-                            } else {
-                                Button(action.label) { Task { await press(action, on: item) } }
-                                    .buttonStyle(.bordered)
-                                    .buttonBorderShape(.capsule)
-                                    .font(.subheadline.weight(.medium))
-                            }
+                            Button(action.label) { Task { await press(action, on: item) } }
+                                .buttonStyle(.bordered)
+                                .buttonBorderShape(.capsule)
+                                .font(.subheadline.weight(.medium))
                         }
                     }
                 }
@@ -348,8 +339,6 @@ struct BackupsScreen: View {
             }
         case .tryAgain:
             model.backUpNow()
-        case .getPlus:
-            sheets.show(.plus)
         }
     }
 
@@ -460,7 +449,7 @@ struct BackupsScreen: View {
                 sheets.show(.join(SyncJoinPrompt(ask: ask)))
             } catch {
                 BackupLog.line("BackupsScreen", "sync.json was not set aside: \(error)")
-                setUpAgainFailure = String(localized: "Empo couldn't set up sync again. Try again.")
+                setUpAgainFailure = String(localized: "EmuRPG couldn't set up sync again. Try again.")
             }
             looksForAGroup = false
         }
@@ -492,7 +481,6 @@ struct PermissionCheckOutcomeSheet: Identifiable {
 }
 
 private enum BackupsSheet: Identifiable {
-    case plus
     case export
     case zipPicker
     case importPackage(PickedPackage)
@@ -507,7 +495,6 @@ private enum BackupsSheet: Identifiable {
 
     var id: String {
         switch self {
-        case .plus: "plus"
         case .export: "export"
         case .zipPicker: "zip-picker"
         case .importPackage(let file): "import-" + file.id

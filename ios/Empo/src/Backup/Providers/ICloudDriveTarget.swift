@@ -165,7 +165,7 @@ actor ICloudDriveTarget: BackupProvider {
     /// one thread per core and a blocked one starves every other
     /// task, so every coordinated call runs here instead.
     private static let fileQueue = DispatchQueue(
-        label: "sh.mateo.empo.backup.icloud", qos: .utility, attributes: .concurrent)
+        label: "io.github.enonkappa.emurpg.backup.icloud", qos: .utility, attributes: .concurrent)
 
     private static func offTheCooperativePool<T: Sendable>(
         _ body: @escaping @Sendable () -> Result<T, BackupProviderError>

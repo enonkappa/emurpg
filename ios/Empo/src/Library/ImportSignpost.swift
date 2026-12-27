@@ -4,10 +4,10 @@
 import OSLog
 
 /// os_signpost instrumentation for the import pipeline. View in
-/// Instruments ("os_signpost" instrument, subsystem sh.mateo.empo,
+/// Instruments ("os_signpost" instrument, subsystem io.github.enonkappa.emurpg,
 /// category Import) or via `log stream --signpost`.
 enum ImportSignpost {
-    static let log = OSLog(subsystem: "sh.mateo.empo", category: "Import")
+    static let log = OSLog(subsystem: "io.github.enonkappa.emurpg", category: "Import")
 
     /// Wraps `body` in a signpost interval named `name`.
     /// `id` groups intervals belonging to one import (use importID).

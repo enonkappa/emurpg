@@ -88,7 +88,7 @@ final class BackupTriggerPlanTests: XCTestCase {
     func testTheTaskTitleIsTheGameNameOrEmpoBackups() {
         XCTAssertEqual(
             BackupTriggerPlan.taskTitle(for: .game(gameKey: "game-b", gameName: "Ib")), "Ib")
-        XCTAssertEqual(BackupTriggerPlan.taskTitle(for: .library), "Empo backups")
+        XCTAssertEqual(BackupTriggerPlan.taskTitle(for: .library), "EmuRPG backups")
     }
 
     // MARK: - The mechanisms each trigger may use

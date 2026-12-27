@@ -30,17 +30,6 @@ struct SettingsView: View {
                     settingsHeader
 
                     Section {
-                        SettingsNavigationRow(
-                            title: Text("Empo \(plusWord)"),
-                            description:
-                                "Get extra features and support Empo."
-                        ) {
-                            PlusScreen()
-                        }
-                        .plusShine()
-                    }
-
-                    Section {
                         LanguagePicker()
 
                         SettingsPicker(
@@ -138,7 +127,7 @@ struct SettingsView: View {
                         SettingsNavigationRow(
                             title: Text("Backups"),
                             description:
-                                "Keep copies of your saves in iCloud Drive, Dropbox, Google Drive, or on your own server."
+                                "Keep copies of your saves on your own WebDAV server or in S3 storage."
                         ) {
                             BackupsScreen()
                         }
@@ -168,7 +157,7 @@ struct SettingsView: View {
                     } footer: {
                         if DataDirectory.isInAppGroup {
                             Text(
-                                "Your games, saves, and logs are in the Files app. If Files doesn't show Empo, tap Browse › ⋯ › Edit and turn on Empo."
+                                "Your games, saves, and logs are in the Files app. If Files doesn't show EmuRPG, tap Browse › ⋯ › Edit and turn on EmuRPG."
                             )
                         } else {
                             Text("Your games, saves, and logs are in the Files app.")
@@ -218,12 +207,14 @@ struct SettingsView: View {
                                 "Deletes games that failed to import the next time you open \(AppInfo.name). You can't undo this."
                         )
 
-                        SettingsToggle(
-                            title: "Send error reports",
-                            isOn: $settings.errorReports,
-                            description:
-                                "When a game shows an error or crashes, \(AppInfo.name) sends the error and the game's log to me, so I can fix it."
-                        )
+                        if ErrorReports.isConfigured {
+                            SettingsToggle(
+                                title: "Send error reports",
+                                isOn: $settings.errorReports,
+                                description:
+                                    "When a game shows an error or crashes, \(AppInfo.name) sends the error and the game's log to me, so I can fix it."
+                            )
+                        }
 
                         SettingsToggle(
                             title: "Debug logs",
@@ -288,21 +279,6 @@ struct SettingsView: View {
                         }
                         .tint(.primary)
 
-                        Link(destination: EmpoLink.terms) {
-                            Label {
-                                HStack {
-                                    Text("Terms of use")
-                                    Spacer()
-                                    Image(systemName: "arrow.up.forward")
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                            } icon: {
-                                Image(systemName: "scale.3d")
-                            }
-                        }
-                        .tint(.primary)
-
                         Link(destination: EmpoLink.sourceCode) {
                             Label {
                                 HStack {
@@ -319,32 +295,15 @@ struct SettingsView: View {
                             }
                         }
                         .tint(.primary)
-
-                        Link(destination: EmpoLink.twitter) {
-                            Label {
-                                HStack {
-                                    Text("Find me on Twitter")
-                                    Spacer()
-                                    Image(systemName: "arrow.up.forward")
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                            } icon: {
-                                Image(.twitterMark)
-                                    .resizable()
-                                    .scaledToFit()
-                            }
-                        }
-                        .tint(.primary)
                     } header: {
                         Text("About")
                     }
 
                     Section {
-                        // SwiftUI's Text initializer parses markdown in
-                        // string literals, so the [Mateo M.] link renders as
-                        // tappable with the .tint(.brand) the form uses.
-                        Text("Made with ☕ by [**Mateo M.**](https://github.com/mateo-m)\n© 2026 Mateo M.")
+                        // The additional terms of Empo ask for a plain statement like this.
+                        Text(
+                            "Based on [**Empo**](https://github.com/mateo-m/empo-app) by Mateo M., who does not make or support this app."
+                        )
                             .multilineTextAlignment(.center)
                             .font(.caption)
                             .foregroundStyle(.secondary)

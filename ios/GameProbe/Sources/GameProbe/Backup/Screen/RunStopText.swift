@@ -9,7 +9,7 @@ extension BackupRunStop {
         case .writerConflict:
             return BackupNotificationRule.writerSplitLine
         case .readOnlyFormat:
-            return screenText("This backup needs a newer version of Empo.")
+            return screenText("This backup needs a newer version of EmuRPG.")
         case .needsSignIn:
             return screenText("Sign in to this location again.")
         case .blocked(let reason), .full(let reason):
@@ -17,15 +17,15 @@ extension BackupRunStop {
         case .quotaShortfall(let shortfall):
             return QuotaCheck.blockedLine(shortfall)
         case .offline:
-            return screenText("Empo couldn't connect to this location.")
+            return screenText("EmuRPG couldn't connect to this location.")
         case .serverError:
             return screenText("This location had a server error.")
         case .throttled(let retryAfter):
-            return screenText("This location asked Empo to wait %lld seconds.", Int(retryAfter))
+            return screenText("This location asked EmuRPG to wait %lld seconds.", Int(retryAfter))
         case .rejected(let message):
             return message
         case .gameStarted:
-            return screenText("A game started. Empo backs up the rest when you stop playing.")
+            return screenText("A game started. EmuRPG backs up the rest when you stop playing.")
         case .paused:
             return screenText("You or iOS paused the backup.")
         }
@@ -40,13 +40,13 @@ extension ProgressPill {
     public static func stopReason(of stop: BackupRunStop, targetLabel: String) -> String? {
         switch stop {
         case .offline:
-            return screenText("Empo couldn't connect to %@.", targetLabel)
+            return screenText("EmuRPG couldn't connect to %@.", targetLabel)
         case .serverError:
             return screenText("%@ had a server error.", targetLabel)
         case .throttled:
-            return screenText("%@ asked Empo to wait.", targetLabel)
+            return screenText("%@ asked EmuRPG to wait.", targetLabel)
         case .readOnlyFormat(.newerFormatVersion):
-            return screenText("%@ needs a newer version of Empo.", targetLabel)
+            return screenText("%@ needs a newer version of EmuRPG.", targetLabel)
         case .readOnlyFormat(.unreadableFormat), .needsSignIn, .blocked, .full, .quotaShortfall, .rejected,
             .writerConflict,
             .gameStarted, .paused:

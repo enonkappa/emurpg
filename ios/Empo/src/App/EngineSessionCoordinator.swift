@@ -37,7 +37,7 @@ struct CoreOpenFailure: LocalizedError {
     var errorDescription: String? {
         String(
             localized:
-                "Empo can't load the \(coreName) that this game needs. Install Empo again without deleting it first. Deleting Empo also deletes your games and saves.",
+                "EmuRPG can't load the \(coreName) that this game needs. Install EmuRPG again without deleting it first. Deleting EmuRPG also deletes your games and saves.",
             comment: "The placeholder is a game core name, such as PSDK core for Ruby 3.0.")
     }
 }

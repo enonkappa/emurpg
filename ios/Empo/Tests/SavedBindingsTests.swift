@@ -38,7 +38,7 @@ final class SavedBindingsTests: XCTestCase {
         let target = saved.target(for: .element("a"))
 
         XCTAssertEqual(target, .action("$fromANewerEmpo"))
-        XCTAssertEqual(BindingsCatalog.displayName(for: target), "Not supported in this version of Empo")
+        XCTAssertEqual(BindingsCatalog.displayName(for: target), "Not supported in this version of EmuRPG")
     }
 
     private func writeControlsFile(_ text: String) throws -> Data {

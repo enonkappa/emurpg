@@ -175,7 +175,7 @@ public actor RestoreEngine {
                 try? store.clearIntent(kind: .interruptedRestore)
                 clearStagedBlobs()
                 return .failed(
-                    screenText("Empo couldn't move the current game files aside. Nothing changed."))
+                    screenText("EmuRPG couldn't move the current game files aside. Nothing changed."))
             }
         }
         result.replacedTreeName = replaced?.lastPathComponent

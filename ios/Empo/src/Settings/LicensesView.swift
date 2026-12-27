@@ -165,6 +165,8 @@ private let appLicenses: [LicenseEntry] = [
         text: """
             Empo, Copyright (C) 2026 Mateo M., https://github.com/mateo-m/empo-app
 
+            EmuRPG is a modified version of Empo. Mateo M. does not make, approve, or support it. The changes of 2026 add RPG Maker 2000 and 2003 games, change the name and the icon, and remove the paid and hosted services. The source code of this version is at https://github.com/enonkappa/emurpg
+
             This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 3, with the additional terms that section 7 of that license permits.
 
             This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
@@ -194,7 +196,7 @@ private let appLicenses: [LicenseEntry] = [
     LicenseEntry(
         "innoextract", license: "zlib License",
         text: """
-            Empo reads the RPG Maker installers with an altered Swift port of parts of innoextract. It is not the original software.
+            EmuRPG reads the RPG Maker installers with an altered Swift port of parts of innoextract. It is not the original software.
 
             Copyright (C) 2011-2020 Daniel Scharrer <daniel@constexpr.org>
 
@@ -274,7 +276,7 @@ private let appLicenses: [LicenseEntry] = [
             Designed by Minor Adventures (Amsterdam, Netherlands).
             https://smallbits.design
 
-            Used by the splash background's panning pattern. The icons are free for personal and commercial use. The license forbids repackaging them for resale, such as icon marketplaces or UI kits where the icons are the main draw. Empo shows only a small set of shapes: circle, square, diamond, heart, star, plus, cube, and sphere. The full pack ships in `Assets.bundle/SplashIcons/` for later use.
+            Used by the splash background's panning pattern. The icons are free for personal and commercial use. The license forbids repackaging them for resale, such as icon marketplaces or UI kits where the icons are the main draw. EmuRPG shows only a small set of shapes: circle, square, diamond, heart, star, plus, cube, and sphere. The full pack ships in `Assets.bundle/SplashIcons/` for later use.
 
             Smallbits License Agreement (TL;DR):
               "Smallbits is free. Use the icons in personal or commercial projects, modify them however you like, include them in client work and end products. Just don't repackage the icons to sell them as icons - no uploading to marketplaces, no bundling them into UI kits or themes where the icons are the main event, no reselling the files."

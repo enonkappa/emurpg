@@ -48,8 +48,8 @@ enum UpdateChecker {
     /// stay hardcoded because the project has a single canonical
     /// home. Move them to Info.plist if a fork ever needs to point
     /// elsewhere.
-    private static let owner = "mateo-m"
-    private static let repo = "empo-app"
+    private static let owner = "enonkappa"
+    private static let repo = "emurpg"
 
     /// How long to trust a successful "up to date" or "available"
     /// result before a recheck. One hour keeps repeat launches
@@ -107,7 +107,7 @@ enum UpdateChecker {
             forHTTPHeaderField: "Accept"
         )
         request.setValue(
-            "Empo/\(AppInfo.version) (update-check)",
+            "EmuRPG/\(AppInfo.version) (update-check)",
             forHTTPHeaderField: "User-Agent"
         )
         request.timeoutInterval = 10
@@ -131,7 +131,7 @@ enum UpdateChecker {
                 let htmlURL = URL(string: htmlURLString)
             else {
                 return .failed(
-                    message: String(localized: "GitHub sent something Empo could not read. Try again later."))
+                    message: String(localized: "GitHub sent something EmuRPG could not read. Try again later."))
             }
             let latest = tag.hasPrefix("v") ? String(tag.dropFirst()) : tag
             persist(latestVersion: latest)

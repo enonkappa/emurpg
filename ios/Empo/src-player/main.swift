@@ -21,7 +21,7 @@ do {
     guard let decoded = try PlayerLaunch.fromProcessArguments() else {
         NSApp.activate()
         let alert = NSAlert()
-        alert.messageText = String(localized: "Open games from Empo.")
+        alert.messageText = String(localized: "Open games from EmuRPG.")
         alert.runModal()
         exit(0)
     }

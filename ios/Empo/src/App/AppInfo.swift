@@ -22,7 +22,7 @@ enum AppInfo {
         if let bundle = info?["CFBundleName"] as? String, !bundle.isEmpty {
             return bundle
         }
-        return "Empo"
+        return "EmuRPG"
     }()
 
     /// Marketing version string (e.g. "1.0").

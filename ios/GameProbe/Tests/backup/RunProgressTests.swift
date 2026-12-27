@@ -280,13 +280,13 @@ final class RunProgressTests: XCTestCase {
 
     func testThePillNamesAStopThatNoStaleCauseNames() {
         XCTAssertEqual(
-            ProgressPill.stopReason(of: .offline, targetLabel: "NAS"), "Empo couldn't connect to NAS.")
+            ProgressPill.stopReason(of: .offline, targetLabel: "NAS"), "EmuRPG couldn't connect to NAS.")
         XCTAssertEqual(
             ProgressPill.stopReason(of: .throttled(retryAfter: 30), targetLabel: "NAS"),
-            "NAS asked Empo to wait.")
+            "NAS asked EmuRPG to wait.")
         XCTAssertEqual(
             ProgressPill.stopReason(of: .readOnlyFormat(.newerFormatVersion(9)), targetLabel: "NAS"),
-            "NAS needs a newer version of Empo.")
+            "NAS needs a newer version of EmuRPG.")
         XCTAssertNil(
             ProgressPill.stopReason(of: .readOnlyFormat(.unreadableFormat), targetLabel: "NAS"))
         XCTAssertNil(ProgressPill.stopReason(of: .needsSignIn, targetLabel: "NAS"))
@@ -321,7 +321,7 @@ final class RunProgressTests: XCTestCase {
             cause: .runsInterrupted, action: .backUpNow, targetId: nil, gameCount: 1)
         XCTAssertEqual(
             habit.line(),
-            "1 game has had no backup for 3 weeks. The last three backups stopped when Empo closed.")
+            "1 game has had no backup for 3 weeks. The last three backups stopped when EmuRPG closed.")
         let unnamed = LibraryStaleBanner(
             cause: .needsSignIn, action: .signInAgain, targetId: nil, gameCount: 2)
         XCTAssertEqual(

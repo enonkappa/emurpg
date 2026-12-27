@@ -11,7 +11,7 @@ public enum RestoreNotices {
     /// in 5.16.
     public static let newerEmpoLine =
         screenText(
-            "Backups from a newer version of Empo. You can restore from them. Update Empo to back up "
+            "Backups from a newer version of EmuRPG. You can restore from them. Update EmuRPG to back up "
                 + "to this location again.")
 
     /// Whether the line shows for a namespace, read from a manifest
@@ -32,12 +32,12 @@ public enum RestoreNotices {
     /// A scan that could not read the location, which is not the
     /// same as a location with nothing on it.
     public static let scanFailedLine = screenText(
-        "Empo couldn't read the backups on this location. Try again.")
+        "EmuRPG couldn't read the backups on this location. Try again.")
 
-    public static let unreadableLine = screenText("Empo couldn't read this backup. Try another one.")
+    public static let unreadableLine = screenText("EmuRPG couldn't read this backup. Try another one.")
 
     public static let recordsUnavailableLine = screenText(
-        "Empo couldn't open its records on this device. Close Empo, open it again, then try again.")
+        "EmuRPG couldn't open its records on this device. Close EmuRPG, open it again, then try again.")
 
     /// What a restore ended with, per 11.14. Every line that is not a
     /// success says what to do next.
@@ -63,7 +63,7 @@ public enum RestoreNotices {
             case .outOfSpace:
                 return screenText("This device ran out of space. Free up space, then try again.")
             case .targetFailed:
-                return screenText("Empo lost the connection to the location. Try again.")
+                return screenText("EmuRPG lost the connection to the location. Try again.")
             }
         case .failed(let message):
             return message
@@ -80,10 +80,10 @@ public enum RestoreNotices {
         guard count > 0 else { return nil }
         if count == 1 {
             return screenText(
-                "1 file was being written when this backup ran. Empo restored it as it was then.")
+                "1 file was being written when this backup ran. EmuRPG restored it as it was then.")
         }
         return screenText(
-            "%lld files were being written when this backup ran. Empo restored them as they were then.", count
+            "%lld files were being written when this backup ran. EmuRPG restored them as they were then.", count
         )
     }
 }

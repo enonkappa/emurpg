@@ -68,9 +68,9 @@ public enum TargetRemovalRules {
         return TargetRemovalSheet(
             title: screenText("Remove %@?", name),
             body: deleteBackups
-                ? screenText("Empo stops backing up to %@ and deletes %@'s backups there. "
+                ? screenText("EmuRPG stops backing up to %@ and deletes %@'s backups there. "
                     + "You can't undo this.", name, deviceName)
-                : screenText("Empo stops backing up to %@. The backups already there stay in your account.", name),
+                : screenText("EmuRPG stops backing up to %@. The backups already there stay in your account.", name),
             deleteLabel: screenText("Also delete %@'s backups on %@", deviceName, name),
             confirmLabel: deleteBackups ? screenText("Remove and delete") : screenText("Remove"))
     }
@@ -88,7 +88,7 @@ public enum TargetRemovalRules {
         guard case .unreachable = state else { return .removeAndDelete }
         return .refuse(
             TargetRemovalRefusal(
-                line: screenText("Empo can't delete the backups while it can't connect to %@.", target.displayName),
+                line: screenText("EmuRPG can't delete the backups while it can't connect to %@.", target.displayName),
                 actions: [.removeWithoutDeleting, .cancel]))
     }
 }

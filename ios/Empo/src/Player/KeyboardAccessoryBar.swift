@@ -249,7 +249,7 @@ private struct AccessoryKeyButton: View {
         .accessibilityLabel(key.name)
         .accessibilityValue(
             isLatched
-                ? Text("Locked", comment: "Spoken state of a keyboard key held down by Empo.")
+                ? Text("Locked", comment: "Spoken state of a keyboard key held down by EmuRPG.")
                 : Text(verbatim: "")
         )
         .accessibilityHint(

@@ -160,13 +160,13 @@ struct BackupSheet: View {
         } footer: {
             if model.settingsUnread {
                 Text(
-                    "Empo couldn't read your backup choices for this game. Choose what gets backed up, then check your save files."
+                    "EmuRPG couldn't read your backup choices for this game. Choose what gets backed up, then check your save files."
                 )
             } else {
                 Text(
                     String(
                         localized:
-                            "If you switch to saves and settings only, Empo keeps the whole-game backups it already made until they're old enough to delete."
+                            "If you switch to saves and settings only, EmuRPG keeps the whole-game backups it already made until they're old enough to delete."
                     )
                 )
             }

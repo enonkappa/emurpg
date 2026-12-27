@@ -48,6 +48,6 @@ final class BackupErrorTextTests: XCTestCase {
             ], quota: nil)
         XCTAssertEqual(
             result.failureLine(for: .s3),
-            "Empo couldn't save a test file. The access key or the secret key is wrong. Check both and try again.")
+            "EmuRPG couldn't save a test file. The access key or the secret key is wrong. Check both and try again.")
     }
 }

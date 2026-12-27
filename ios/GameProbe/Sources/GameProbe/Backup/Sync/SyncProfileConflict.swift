@@ -30,7 +30,7 @@ public enum SyncProfileConflict {
 
     /// The one short origin note the conflict profile carries.
     public static func originNote(deviceName: String) -> String {
-        screenText("Empo kept this version from %@ after both devices changed the same control.", deviceName)
+        screenText("EmuRPG kept this version from %@ after both devices changed the same control.", deviceName)
     }
 
     /// The losing version, rebuilt as an ordinary profile with its

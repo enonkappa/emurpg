@@ -7,7 +7,6 @@ import SwiftUI
 /// with the next `version` and the app version that ships it. Add its
 /// title and detail, with their translations, to
 /// Resources/WhatsNew.xcstrings: the rows look them up by their English text.
-/// Set `"plus": true` on an item about Plus. Its title gets a Plus pill.
 enum WhatsNew {
     static let releases: [WhatsNewRelease] = {
         guard
@@ -20,7 +19,7 @@ enum WhatsNew {
 
     static let version = releases.map(\.version).max() ?? 0
 
-    static let releasesURL = URL(string: "https://github.com/mateo-m/empo-app/releases")!
+    static let releasesURL = URL(string: "https://github.com/enonkappa/emurpg/releases")!
 
     /// The items of every release after `seenVersion`, newest first.
     static func items(
@@ -44,7 +43,6 @@ struct WhatsNewItem: Decodable {
     let title: String
     let detail: String
     var settingsSection: SettingsSection?
-    var plus: Bool?
 }
 
 /// Shows the news once after an update. Any dismissal marks it as
@@ -176,24 +174,13 @@ private struct WhatsNewRow: View {
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: Spacing.xxs) {
-                HStack(spacing: Spacing.sm) {
-                    Text(Bundle.main.localizedString(forKey: item.title, value: nil, table: "WhatsNew"))
-                        .font(.headline)
-                        .foregroundStyle(.primary)
-                    if item.plus == true {
-                        plusWord
-                            .font(.caption)
-                            .padding(.horizontal, Spacing.sm)
-                            .padding(.vertical, Spacing.xxs)
-                            .background(Color.brand.opacity(0.15), in: .capsule)
-                            .plusShine()
-                    }
-                }
-                detail
+                Text(Bundle.main.localizedString(forKey: item.title, value: nil, table: "WhatsNew"))
+                    .font(.headline)
+                    .foregroundStyle(.primary)
+                Text(Bundle.main.localizedString(forKey: item.detail, value: nil, table: "WhatsNew"))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .plusShine()
                 if let section = item.settingsSection, section.isShown {
                     Button("Turn it on in Settings") { onOpenSettings(section) }
                         .font(.subheadline.weight(.semibold))
@@ -204,14 +191,5 @@ private struct WhatsNewRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .combine)
-    }
-
-    /// A `%@` in the detail stands for the Plus mark.
-    private var detail: Text {
-        let parts = Bundle.main.localizedString(forKey: item.detail, value: nil, table: "WhatsNew")
-            .components(separatedBy: "%@")
-        return parts.dropFirst().reduce(Text(verbatim: parts[0])) {
-            Text("\($0)\(plusWord)\(Text(verbatim: $1))")
-        }
     }
 }

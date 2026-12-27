@@ -64,7 +64,7 @@ public struct NamespaceDeleteConfirmation: Equatable, Sendable {
 public enum NamespaceListRules {
 
     public static let spaceLine =
-        screenText("Empo deletes these backups from the location now. You can't undo this. Your other backups stay.")
+        screenText("EmuRPG deletes these backups from the location now. You can't undo this. Your other backups stay.")
 
     public static func title(of row: BackupNamespaceRow) -> String {
         row.isEarlierSpace ? screenText("This device, older backups") : row.deviceName

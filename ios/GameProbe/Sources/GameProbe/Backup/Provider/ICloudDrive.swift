@@ -52,7 +52,7 @@ public enum ICloudDrive {
 
     /// The exact container string, with no team id in front of it,
     /// per 9.1.
-    public static let containerIdentifier = "iCloud.sh.mateo.empo"
+    public static let containerIdentifier = "iCloud.io.github.enonkappa.emurpg"
 
     /// The fixed root of 8.7, inside the container. The
     /// `NSUbiquitousContainers` entry in `Info.plist` makes it

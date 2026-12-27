@@ -22,7 +22,7 @@ final class BackupTransferSession: NSObject {
     /// One identifier for the whole app. A second one would make a
     /// second daemon queue, and the launch rate limiter counts them
     /// together.
-    static let identifier = "sh.mateo.empo.backup.transfers"
+    static let identifier = "io.github.enonkappa.emurpg.backup.transfers"
 
     /// What the daemon holds for one transfer, so a delegate
     /// callback finds its caller again.
@@ -368,7 +368,7 @@ extension BackupTransferSession: URLSessionDataDelegate, URLSessionDownloadDeleg
                 with: .failure(
                     .rejected(
                         message: String(
-                            localized: "Empo couldn't save the download on this device. Try again."))))
+                            localized: "EmuRPG couldn't save the download on this device. Try again."))))
             return
         }
         guard let http else {

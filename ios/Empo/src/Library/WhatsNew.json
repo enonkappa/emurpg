@@ -1,98 +1,11 @@
 [
   {
-    "version": 6,
-    "appVersion": "0.12.6",
-    "items": [
-      {
-        "symbol": "photo.on.rectangle",
-        "title": "RPG Maker RTP support",
-        "detail": "Some RPG Maker XP, VX, and VX Ace games need the RTP to show pictures and play sounds. Get the RTP in Settings > RPG Maker files."
-      }
-    ]
-  },
-  {
-    "version": 5,
-    "appVersion": "0.11.0",
-    "items": [
-      {
-        "symbol": "icloud.and.arrow.up",
-        "title": "Back up your saves",
-        "detail": "Keep copies of your saves in iCloud Drive. With Empo %@, you can also use Dropbox, Google Drive, or your own server. Go to Settings > Backups."
-      },
-      {
-        "symbol": "music.note",
-        "title": "MIDI music",
-        "detail": "Older RPG Maker games now play their MIDI music. To use another sound set, go to Settings > Music."
-      },
-      {
-        "symbol": "bell.slash",
-        "title": "Mute games in silent mode",
-        "detail": "Turn on \"Respect silent mode\" in Settings, and games stay quiet when your device is in silent mode."
-      },
-      {
-        "symbol": "heart",
-        "title": "Support Empo",
-        "detail": "I build Empo alone in my spare time. Join Empo %@ to help me keep working on it. It's at the top of Settings.",
-        "plus": true
-      }
-    ]
-  },
-  {
-    "version": 4,
-    "appVersion": "0.8.1",
-    "items": [
-      {
-        "symbol": "iphone",
-        "title": "iPhone Duo support",
-        "detail": "Empo now starts on iPhone Duo and puts the on-screen buttons in the right place."
-      }
-    ]
-  },
-  {
-    "version": 3,
-    "appVersion": "0.8.0",
-    "items": [
-      {
-        "symbol": "globe",
-        "title": "Empo speaks your language",
-        "detail": "Empo now comes in 10 languages and uses the language of your device. To pick another one, go to Settings."
-      }
-    ]
-  },
-  {
-    "version": 2,
-    "appVersion": "0.7.1",
-    "items": [
-      {
-        "symbol": "gamecontroller",
-        "title": "RPG Maker MV and MZ",
-        "detail": "Empo now plays games made with RPG Maker MV and MZ. Import one the same way as any other game."
-      },
-      {
-        "symbol": "checkmark.circle",
-        "title": "More XP games start",
-        "detail": "Some RPG Maker XP games that stopped at launch, such as Vinemon, now start."
-      }
-    ]
-  },
-  {
     "version": 1,
-    "appVersion": "0.7.0",
     "items": [
       {
         "symbol": "gamecontroller",
-        "title": "PSDK games",
-        "detail": "Empo now plays games made with PSDK. Import one the same way you import an RPG Maker game."
-      },
-      {
-        "symbol": "slider.horizontal.3",
-        "title": "Controls that fit the game",
-        "detail": "Each game gets the on-screen buttons and the settings that its engine supports."
-      },
-      {
-        "symbol": "cpu",
-        "title": "Game cores",
-        "detail": "See the game cores built into Empo in Settings."
+        "title": "EmuRPG 1.0",
+        "detail": "Plays games made with RPG Maker 2000, 2003, XP, VX, VX Ace, MV, and MZ, and games made with PSDK."
       }
     ]
   }

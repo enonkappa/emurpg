@@ -45,11 +45,11 @@ public enum StaleCause: Equatable, Sendable {
         let target = targetLabel ?? screenText("A backup location")
         switch self {
         case .waitingForWiFi:
-            return screenText("Empo is waiting for Wi-Fi.")
+            return screenText("EmuRPG is waiting for Wi-Fi.")
         case .needsSignIn:
             return screenText("%@ needs you to sign in again.", target)
         case .refusedTheRequest:
-            return screenText("%@ stopped letting Empo save backups.", target)
+            return screenText("%@ stopped letting EmuRPG save backups.", target)
         case .targetBlocked:
             return screenText("%@ is full.", target)
         case .deviceStorageLow:
@@ -59,7 +59,7 @@ public enum StaleCause: Equatable, Sendable {
         case .runsInterrupted:
             return ForceQuitRule.habitLine
         case .waitingForARun:
-            return screenText("Empo is waiting for the next backup.")
+            return screenText("EmuRPG is waiting for the next backup.")
         }
     }
 

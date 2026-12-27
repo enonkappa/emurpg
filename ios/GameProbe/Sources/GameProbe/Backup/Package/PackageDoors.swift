@@ -48,6 +48,6 @@ public enum PackageSaveChoice: String, Codable, Sendable, CaseIterable, Equatabl
     }
 
     public static func question(fileName: String) -> String {
-        screenText("Empo built %@ but did not save it. Save it again?", fileName)
+        screenText("EmuRPG built %@ but did not save it. Save it again?", fileName)
     }
 }

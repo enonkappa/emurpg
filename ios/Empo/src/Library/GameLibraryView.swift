@@ -1372,7 +1372,7 @@ private struct BulkDeleteAlert: ViewModifier {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text(
-                "This deletes the selected games from your device. Empo moves the saves it recognizes to Rescued Saves. Saves it doesn't recognize are deleted with their game. You can't undo this."
+                "This deletes the selected games from your device. EmuRPG moves the saves it recognizes to Rescued Saves. Saves it doesn't recognize are deleted with their game. You can't undo this."
             )
         }
     }
@@ -1406,7 +1406,7 @@ private struct DuplicateGamesNotice: ViewModifier {
             .joined(separator: "\n")
         return String(
             localized:
-                "Empo keeps one copy of each game, so it moved the extra copies below out of your library. The most recently played copy stayed. The rest, saves included, are in \"Duplicate Games\" in Empo's folder in Files:\n\n\(list)",
+                "EmuRPG keeps one copy of each game, so it moved the extra copies below out of your library. The most recently played copy stayed. The rest, saves included, are in \"Duplicate Games\" in EmuRPG's folder in Files:\n\n\(list)",
             comment:
                 "\"Duplicate Games\" is a folder name in the Files app. Keep it in English. The placeholder is a list of game folders, one per line."
         )
@@ -1424,7 +1424,7 @@ private struct DuplicateGamesNotice: ViewModifier {
                 if !empty { prompts.wait(.duplicateGames) }
             }
             .alert(
-                "Empo moved your duplicate games",
+                "EmuRPG moved your duplicate games",
                 isPresented: isPresented
             ) {
                 Button("Got it", action: acknowledge)
@@ -1524,7 +1524,7 @@ private struct LibraryAlertPresentation: ViewModifier {
             .alert(title, isPresented: $showErrorAlert) {
                 Button("Got it") {}
             } message: {
-                errorMessage.map { Text($0) } ?? Text("Empo couldn't finish this. Reopen Empo and try again.")
+                errorMessage.map { Text($0) } ?? Text("EmuRPG couldn't finish this. Reopen EmuRPG and try again.")
             }
             .modifier(
                 DeleteGameAlerts(
@@ -1538,7 +1538,7 @@ private struct LibraryAlertPresentation: ViewModifier {
                 )
             )
             .alert(
-                "Empo can't run this game",
+                "EmuRPG can't run this game",
                 isPresented: Binding(
                     get: { gameWithNoCore != nil },
                     set: { presented in if !presented { gameWithNoCore = nil } }
@@ -1591,7 +1591,7 @@ private struct LibraryAlertPresentation: ViewModifier {
                     Text("\"\(pausedGame.title)\" will close. Progress you haven't saved will be lost.")
                 } else if let pausedGame {
                     Text(
-                        "\"\(pausedGame.title)\" is still running. Resume it from its card. To play a different game, close Empo from the app switcher and reopen it."
+                        "\"\(pausedGame.title)\" is still running. Resume it from its card. To play a different game, close EmuRPG from the app switcher and reopen it."
                     )
                 }
             }

@@ -36,14 +36,14 @@ struct DisclaimerView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing._2xl) {
-            Text("Welcome to Empo")
+            Text("Welcome to EmuRPG")
                 .font(.largeTitle.weight(.bold))
                 .fontDesign(.rounded)
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
 
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text("I build Empo alone in my spare time.")
+                Text("I build EmuRPG alone in my spare time.")
                 Text("Some games may not run yet.")
                 // The build generates the URL from the git origin
                 // (see project.yml's "Generate Git Info" phase).

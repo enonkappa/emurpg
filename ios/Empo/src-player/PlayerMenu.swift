@@ -17,7 +17,7 @@ enum PlayerMenu {
             submenu(
                 gameTitle,
                 [
-                    item(String(localized: "About Empo"), #selector(PlayerAppDelegate.showAboutEmpo(_:))),
+                    item(String(localized: "About EmuRPG"), #selector(PlayerAppDelegate.showAboutEmpo(_:))),
                     .separator(),
                     item(
                         String(

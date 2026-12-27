@@ -245,7 +245,7 @@ final class ImportPipeline {
         guard EngineSessionCoordinator.shared.canEndGame else {
             return String(
                 localized:
-                    "This game is still running. Close Empo from the app switcher, reopen it, then import again."
+                    "This game is still running. Close EmuRPG from the app switcher, reopen it, then import again."
             )
         }
         #endif
@@ -620,7 +620,7 @@ final class ImportPipeline {
             preparedSource.cleanup()
             presentError(
                 name: archiveName,
-                message: String(localized: "Empo isn't ready to import yet. Reopen Empo, then try again.")
+                message: String(localized: "EmuRPG isn't ready to import yet. Reopen EmuRPG, then try again.")
             )
             return
         }
@@ -1007,7 +1007,7 @@ extension GameLibrary {
                         onError?(
                             String(
                                 localized:
-                                    "Empo couldn't move this game's saves, so it kept the game. Free up space, then delete again."
+                                    "EmuRPG couldn't move this game's saves, so it kept the game. Free up space, then delete again."
                             ))
                     }
                 case .failed(let message):

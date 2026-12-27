@@ -84,7 +84,7 @@ struct DisplaySettingsSection<Extra: View>: View {
         Section {
             if model.displayDefaults.unreadable {
                 Text(
-                    "Empo can't read this game's own settings, so the values below start from Empo's defaults."
+                    "EmuRPG can't read this game's own settings, so the values below start from EmuRPG's defaults."
                 )
                 .font(.footnote)
                 .foregroundStyle(.secondary)

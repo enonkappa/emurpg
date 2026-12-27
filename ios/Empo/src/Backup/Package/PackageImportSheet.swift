@@ -57,7 +57,7 @@ final class PackageImportModel {
         _ row: SnapshotRow, scope: RestoreScope, replacesTheTree: Bool
     ) async -> RestoreOutcome {
         guard let source else {
-            return .failed(String(localized: "Empo couldn't read this package. Try again."))
+            return .failed(String(localized: "EmuRPG couldn't read this package. Try again."))
         }
         let outcome = await RestoreCoordinator.shared.restore(
             row, into: GameIdentities.match(row.identity), package: source,

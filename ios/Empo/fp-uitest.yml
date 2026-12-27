@@ -14,7 +14,7 @@ targets:
     settings:
       base:
         TEST_TARGET_NAME: Empo
-        PRODUCT_BUNDLE_IDENTIFIER: sh.mateo.empo.dev2.gpuitests
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.enonkappa.emurpg.dev2.gpuitests
         CODE_SIGNING_ALLOWED: YES
         GENERATE_INFOPLIST_FILE: YES
 schemes:

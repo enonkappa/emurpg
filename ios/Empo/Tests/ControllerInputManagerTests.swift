@@ -148,7 +148,7 @@ final class ControllerInputManagerTests: XCTestCase {
         manager.updateResolvedMap(["y": .action("menu")])
         try await connect(pad)
 
-        pad.handlerQueue = DispatchQueue(label: "sh.mateo.empo.tests.controller")
+        pad.handlerQueue = DispatchQueue(label: "io.github.enonkappa.emurpg.tests.controller")
         let offMain = OSAllocatedUnfairLock(initialState: false)
         profile.buttonX.pressedChangedHandler = { _, _, _ in
             offMain.withLock { $0 = !Thread.isMainThread }

@@ -16,13 +16,14 @@ struct AddTargetSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                Section {
-                    serviceRows(
-                        BackupProviderKind.allCases.filter { !BackupTargetAdd.signsInThroughTheForm($0) })
-                } header: {
-                    Text("Accounts")
-                } footer: {
-                    Text("Sign in with an account you already have.")
+                if !accounts.isEmpty {
+                    Section {
+                        serviceRows(accounts)
+                    } header: {
+                        Text("Accounts")
+                    } footer: {
+                        Text("Sign in with an account you already have.")
+                    }
                 }
                 Section {
                     serviceRows(BackupProviderKind.allCases.filter(BackupTargetAdd.signsInThroughTheForm))
@@ -61,6 +62,18 @@ struct AddTargetSheet: View {
         }
     }
 
+    /// The accounts that this build holds the keys for.
+    private var accounts: [BackupProviderKind] {
+        BackupProviderKind.allCases.filter {
+            switch $0 {
+            case .iCloudDrive: iCloudReach != .notInThisBuild
+            case .dropbox: DropboxSignIn.isConfigured
+            case .googleDrive: GoogleDriveSignIn.isConfigured
+            case .s3, .webdav: false
+            }
+        }
+    }
+
     private func serviceRows(_ services: [BackupProviderKind]) -> some View {
         ForEach(services, id: \.self) { service in
             Button {
@@ -83,10 +96,6 @@ struct AddTargetSheet: View {
                     Text(note).font(.footnote).foregroundStyle(.secondary)
                 }
             }
-            if service.needsPlus && !EmpoPlus.shared.hasPlus {
-                Spacer(minLength: 0)
-                PlusBadge().font(.footnote.weight(.medium))
-            }
         }
     }
 
@@ -97,9 +106,9 @@ struct AddTargetSheet: View {
         case (.webdav, _): return "Nextcloud, ownCloud, Synology, Koofr"
         case (.iCloudDrive, .signedOut): return String(localized: "Sign in to iCloud in Settings to use it.")
         case (.iCloudDrive, .iCloudDriveOff):
-            return String(localized: "Turn on iCloud Drive for Empo in Settings.")
+            return String(localized: "Turn on iCloud Drive for EmuRPG in Settings.")
         case (.iCloudDrive, .notInThisBuild):
-            return String(localized: "Not available in this version of Empo.")
+            return String(localized: "Not available in this version of EmuRPG.")
         case (.iCloudDrive, .open), (.dropbox, _), (.googleDrive, _): return nil
         }
     }
@@ -204,7 +213,7 @@ struct TargetFormScreen: View {
                         if groupFields.contains(where: { $0.name == "address" }),
                             let address = BackupTargetAdd.backupAddress(of: service, form: typed)
                         {
-                            Text("Empo saves backups at \(Text(address).monospaced())")
+                            Text("EmuRPG saves backups at \(Text(address).monospaced())")
                         }
                     }
                 }
@@ -264,7 +273,7 @@ struct TargetFormScreen: View {
         case .checked(_, let result):
             failure =
                 result.failureLine(for: service)
-                ?? String(localized: "Empo couldn't check this location. Try again.")
+                ?? String(localized: "EmuRPG couldn't check this location. Try again.")
         case .cancelled:
             failure = nil
         case .failed(let line):

@@ -58,7 +58,7 @@ final class ICloudDriveTests: XCTestCase {
     }
 
     func testTheContainerStringCarriesNoTeamId() {
-        XCTAssertEqual(ICloudDrive.containerIdentifier, "iCloud.sh.mateo.empo")
+        XCTAssertEqual(ICloudDrive.containerIdentifier, "iCloud.io.github.enonkappa.emurpg")
         XCTAssertEqual(ICloudDrive.root, "Documents/Empo Backups")
     }
 

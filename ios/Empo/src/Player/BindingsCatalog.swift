@@ -54,7 +54,7 @@ enum BindingsCatalog {
         var label: LocalizedStringResource? {
             switch self {
             case .gameDefault: "Game default"
-            case .empoDefault: "Empo default"
+            case .empoDefault: "EmuRPG default"
             case .userOverride: nil
             }
         }
@@ -356,7 +356,7 @@ enum BindingsCatalog {
             // A newer Empo or a person wrote this action. The binding
             // stays in the map and does nothing.
             return EmpoActionCatalog.action(id: name)?.localizedName
-                ?? String(localized: "Not supported in this version of Empo")
+                ?? String(localized: "Not supported in this version of EmuRPG")
         }
     }
 
@@ -391,7 +391,7 @@ enum BindingsCatalog {
         case .fileNeedsNewerEmpo:
             """
             Couldn't save your buttons. This game's controls file needs a newer \
-            version of Empo. Update Empo and try again.
+            version of EmuRPG. Update EmuRPG and try again.
             """
         }
     }

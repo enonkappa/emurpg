@@ -39,7 +39,7 @@ struct LayoutProfilePickerSheet: View {
                     }
                 } footer: {
                     Text(
-                        "Automatic tries the game's own layout, then your default profile, then the Empo default."
+                        "Automatic tries the game's own layout, then your default profile, then the EmuRPG default."
                     )
                 }
 
@@ -90,7 +90,7 @@ struct LayoutProfilePickerSheet: View {
             automaticResolution = name
         default:
             automaticResolution = String(
-                localized: "Empo default", comment: "The control layout that Empo ships with.")
+                localized: "EmuRPG default", comment: "The control layout that EmuRPG ships with.")
         }
     }
 
@@ -156,7 +156,7 @@ struct LayoutProfilesSettingsView: View {
                         BuiltinLayoutViewerView(keys: playerLayout.gameKeys)
                     } label: {
                         HStack {
-                            Text("Empo default")
+                            Text("EmuRPG default")
                             Spacer()
                             Image(systemName: "lock.fill")
                                 .font(.caption)
@@ -166,7 +166,7 @@ struct LayoutProfilesSettingsView: View {
                 } header: {
                     Text("Built-in profile")
                 } footer: {
-                    Text("Empo comes with this layout. Games use it when nothing else applies.")
+                    Text("EmuRPG comes with this layout. Games use it when nothing else applies.")
                 }
             }
 
@@ -709,7 +709,7 @@ private struct NewProfileAlert: ViewModifier {
                 Button("Create", action: create)
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("A new profile starts from the Empo default layout.")
+                Text("A new profile starts from the EmuRPG default layout.")
             }
             .profileNameErrorAlert(isPresented: $showNameError)
             .layoutSaveFailureAlert(isPresented: $showSaveFailure)
@@ -743,7 +743,7 @@ extension View {
             Button("Got it") {}
         } message: {
             Text(
-                "That name is taken or uses characters Empo can't save. Try letters, numbers and spaces."
+                "That name is taken or uses characters EmuRPG can't save. Try letters, numbers and spaces."
             )
         }
     }
@@ -785,7 +785,7 @@ struct BuiltinLayoutViewerView: View {
             }
 
             VStack(alignment: .leading, spacing: Spacing.sm) {
-                Text("Empo comes with this layout. Games use it when nothing else applies.")
+                Text("EmuRPG comes with this layout. Games use it when nothing else applies.")
                 Text(
                     "This layout is read-only. To make your own, duplicate it and edit the copy."
                 )
@@ -800,7 +800,7 @@ struct BuiltinLayoutViewerView: View {
             .font(.footnote.weight(.semibold))
             .padding(.bottom, Spacing.md)
         }
-        .navigationTitle("Empo default")
+        .navigationTitle("EmuRPG default")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             layout.setOrientation(orientation)

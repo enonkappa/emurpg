@@ -196,15 +196,15 @@ struct GameLoadingView: View {
             if !clean {
                 messageLine(
                     started
-                        ? "Empo hit a problem while running this game."
-                        : "Empo hit a problem while loading this game.")
+                        ? "EmuRPG hit a problem while running this game."
+                        : "EmuRPG hit a problem while loading this game.")
             }
             if appState.canLeaveEndedGame {
                 Button("Back to Library") { appState.leaveEndedGame() }
                     .buttonStyle(.primary)
                     .padding(.top, Spacing.md)
             } else {
-                messageLine("To play again, close Empo from the app switcher, then open it again.")
+                messageLine("To play again, close EmuRPG from the app switcher, then open it again.")
             }
             if !clean, let report = GameReport.last, report.isShareable {
                 ShareLink(item: report, preview: SharePreview("\(AppInfo.name) report for \(game.title)")) {
@@ -276,7 +276,7 @@ struct GameLoadingView: View {
                 // the user to close Empo from the app switcher, which
                 // is the way iOS allows. See
                 // `ios/Empo/docs/multi-session.md`.
-                Text("If loading is stuck, close Empo from the app switcher, then reopen it.")
+                Text("If loading is stuck, close EmuRPG from the app switcher, then reopen it.")
                     .font(.system(size: 14))
                     .foregroundStyle(.white.opacity(0.8))
                     .multilineTextAlignment(.center)

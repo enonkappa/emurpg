@@ -53,7 +53,7 @@ final class BackupScheduler {
     private(set) var networkCause: StaleCause?
 
     /// The written detail of a run the process did not survive.
-    static let interruptedDetail = String(localized: "the run stopped when Empo closed")
+    static let interruptedDetail = String(localized: "the run stopped when EmuRPG closed")
 
     private var didStart = false
     private var foregroundWait: Task<Void, Never>?

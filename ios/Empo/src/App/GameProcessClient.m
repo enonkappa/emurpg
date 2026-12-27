@@ -463,7 +463,7 @@ static xpc_object_t lentMemory(void) {
         BOOL waiting = gExitingToken == token;
         os_unfair_lock_unlock(&gLock);
         if (waiting) {
-            noteEvent(@"The game process did not end in time, and Empo closed its connection.");
+            noteEvent(@"The game process did not end in time, and EmuRPG closed its connection.");
             [connection invalidate];
             connectionEnded(token);
         }

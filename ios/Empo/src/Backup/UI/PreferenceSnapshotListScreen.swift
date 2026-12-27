@@ -71,12 +71,12 @@ struct PreferenceSnapshotListScreen: View {
                     line =
                         PreferenceRestore.undo()
                         ? String(localized: "Your earlier settings are back.")
-                        : String(localized: "Empo couldn't bring back your earlier settings. Try again.")
+                        : String(localized: "EmuRPG couldn't bring back your earlier settings. Try again.")
                     hasUndo = PreferenceRestore.hasUndo()
                 }
                 .disabled(isRunning)
             } footer: {
-                Text("Empo keeps one undo for 7 days.")
+                Text("EmuRPG keeps one undo for 7 days.")
             }
         }
     }

@@ -84,7 +84,7 @@ public enum SyncGroupCopy {
 
     /// The one stable line the Backups screen carries. There is no
     /// dashboard, no per-key state, and no success alert.
-    public static let stableLine = screenText("Settings sync when Empo opens.")
+    public static let stableLine = screenText("Settings sync when EmuRPG opens.")
 
     /// Two devices with no common target cannot sync.
     public static let noCommonTarget =
@@ -97,7 +97,7 @@ public enum SyncGroupCopy {
 
     /// The join is the consent step, so this line says what changes.
     public static let failedLine =
-        screenText("Your settings didn't sync the last time Empo tried. Empo tries again when it opens.")
+        screenText("Your settings didn't sync the last time EmuRPG tried. EmuRPG tries again when it opens.")
 
     public static let stoppedLine =
         screenText("Settings sync stopped because of a problem on this device.")
@@ -105,7 +105,7 @@ public enum SyncGroupCopy {
     public static let setUpAgainLabel = screenText("Set up sync again")
 
     public static let joinBody =
-        screenText("Empo keeps your app settings, your controller buttons, and your on-screen control "
+        screenText("EmuRPG keeps your app settings, your controller buttons, and your on-screen control "
         + "layouts the same on these devices. It doesn't copy your saves.")
 
     private static func list(_ names: [String]) -> String {

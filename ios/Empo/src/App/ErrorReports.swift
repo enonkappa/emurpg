@@ -10,6 +10,8 @@ enum ErrorReports {
     /// writes the backtrace of a script error just before the message.
     private static let logTailBytes = 256 * 1024
 
+    static var isConfigured: Bool { !dsn.isEmpty }
+
     private static var dsn: String {
         (Bundle.main.object(forInfoDictionaryKey: "EmpoSentryDSN") as? String) ?? ""
     }
@@ -20,10 +22,10 @@ enum ErrorReports {
             SentrySDK.start { options in
                 options.dsn = dsn
                 // Sideload tools sign each copy with a new bundle ID, such
-                // as sh.mateo.empo.KSUHBJHX67. The SDK puts the bundle ID in
+                // as io.github.enonkappa.emurpg.KSUHBJHX67. The SDK puts the bundle ID in
                 // the release, so Sentry saw one release for each copy and
                 // could not tell an old version from a new one.
-                options.releaseName = "sh.mateo.empo@\(AppInfo.version)+\(AppInfo.build)"
+                options.releaseName = "io.github.enonkappa.emurpg@\(AppInfo.version)+\(AppInfo.build)"
                 #if DEBUG
                 options.environment = "development"
                 #endif
@@ -109,7 +111,7 @@ enum ErrorReports {
         var attributes = ["function": name]
         attributes["game"] = game?.title
         SentrySDK.logger.info(
-            "The game called a Windows function that Empo does not have.", attributes: attributes)
+            "The game called a Windows function that EmuRPG does not have.", attributes: attributes)
     }
 
     /// The bundle path holds an ID that stays the same for each install.
@@ -262,7 +264,7 @@ enum ErrorReports {
             "ended_process": endedProcess.rawValue,
         ]
         attributes["game"] = game?.title
-        SentrySDK.logger.warn("The game ended while Empo was in the background.", attributes: attributes)
+        SentrySDK.logger.warn("The game ended while EmuRPG was in the background.", attributes: attributes)
     }
 
     /// `stop` has only the free memory, the memory of the app, and the
@@ -286,7 +288,7 @@ enum ErrorReports {
             let attributes = backgroundExitAttributes(
                 memoryLimit: memoryLimit, memoryPressure: memoryPressure, normal: normal)
         else { return }
-        SentrySDK.logger.warn("iOS ended Empo in the background to free memory.", attributes: attributes)
+        SentrySDK.logger.warn("iOS ended EmuRPG in the background to free memory.", attributes: attributes)
     }
 
     static func backgroundExitAttributes(

@@ -23,33 +23,18 @@ packages:
     url: https://github.com/automerge/automerge-swift.git
     revision: aa45d17ac92cef2b8ded63b47e65a28dc85e3418 # 0.7.2
 options:
-  bundleIdPrefix: sh.mateo
+  bundleIdPrefix: io.github.enonkappa
   deploymentTarget:
     iOS: "17.0"
   createIntermediateGroups: true
 settings:
   base:
-    MARKETING_VERSION: 0.14.2
-    CURRENT_PROJECT_VERSION: 991
-    # The Dropbox app key of SPEC 9.2. A PKCE client holds no secret,
-    # so the key is public and lives here. It builds the callback
-    # scheme `db-<key>` in Info.plist. An empty key hides Dropbox from
-    # the add flow at runtime, the same way 9.1 gates iCloud Drive.
-    DROPBOX_APP_KEY: fhropb11pgietj1
-    # The Google Drive OAuth client id of SPEC 9.3. A PKCE client
-    # holds no secret, so the id is public and lives here. Google
-    # gives an iOS client the reversed form of its own id, and
-    # Info.plist registers that as the callback scheme. An empty id
-    # hides Google Drive from the add flow at runtime.
-    #
-    # The checklist to fill it is in 9.3: create a Google Cloud
-    # project, enable the Drive API, create an iOS OAuth client, and
-    # set the consent screen to External with `drive.file` alone.
-    GOOGLE_DRIVE_CLIENT_ID: 658190564191-849rvfnvehedkh4u9mk3n8tsibeq1ers.apps.googleusercontent.com
-    # The reversed client id, which is `com.googleusercontent.apps.`
-    # plus the id without its `.apps.googleusercontent.com` tail.
-    # Info.plist cannot compute it, so it is set beside the id.
-    GOOGLE_DRIVE_REDIRECT_SCHEME: com.googleusercontent.apps.658190564191-849rvfnvehedkh4u9mk3n8tsibeq1ers
+    MARKETING_VERSION: 1.0.0
+    CURRENT_PROJECT_VERSION: 1
+    # The keys of the author of Empo are not for this app. An empty key
+    # hides the service from the add flow.
+    DROPBOX_APP_KEY: ""
+    GOOGLE_DRIVE_CLIENT_ID: ""
     # The release job sets it from the SENTRY_DSN secret, and a local
     # build from Signing.xcconfig. An empty DSN turns the reports off.
     SENTRY_DSN: ""
@@ -90,13 +75,11 @@ settings:
     Debug:
       # Local device installs: use a dev bundle ID a personal team can
       # register. Override in the gitignored Signing.xcconfig if needed.
-      PRODUCT_BUNDLE_IDENTIFIER: sh.mateo.empo.dev
-      GOOGLE_DRIVE_REDIRECT_SCHEME: com.googleusercontent.apps.658190564191-qhd54l38krfmrhep2jbftfsctqlo77a9
-      GOOGLE_DRIVE_CLIENT_ID: 658190564191-qhd54l38krfmrhep2jbftfsctqlo77a9.apps.googleusercontent.com
+      PRODUCT_BUNDLE_IDENTIFIER: io.github.enonkappa.emurpg.dev
       ENABLE_TESTABILITY: YES # yamllint disable-line rule:truthy
     Release:
       OTHER_CFLAGS: "-fdeclspec -O3"
-      PRODUCT_BUNDLE_IDENTIFIER: sh.mateo.empo
+      PRODUCT_BUNDLE_IDENTIFIER: io.github.enonkappa.emurpg
 targetTemplates:
   # An extension that the app embeds. Its files are in the folder of
   # its name.
@@ -163,6 +146,18 @@ targets:
           . "${PROJECT_DIR}/../../cores/cores.sh"
           case " ${EMPO_CORES} " in
             *" Psdk"*) "${PROJECT_DIR}/../../cores/psdk/build-framework-ios.sh" --sdk "${PLATFORM_NAME}" ;;
+          esac
+
+      - name: Wrap the EasyRPG core
+        # Fetches the EasyRPG release that cores/easyrpg/.version pins,
+        # and links it with easyrpg_app_bridge.mm into
+        # EasyRpgCore.framework. A stamp skips the link when nothing
+        # changed. See cores/easyrpg/build-framework-ios.sh.
+        basedOnDependencyAnalysis: false
+        script: |
+          . "${PROJECT_DIR}/../../cores/cores.sh"
+          case " ${EMPO_CORES} " in
+            *" EasyRpgCore "*) "${PROJECT_DIR}/../../cores/easyrpg/build-framework-ios.sh" --sdk "${PLATFORM_NAME}" ;;
           esac
 
       - name: Assemble Assets.bundle
@@ -256,7 +251,7 @@ targets:
           ORIGIN_URL="${ORIGIN_URL%.git}"
           # Fall back to the marketing homepage if no origin is set
           # (e.g. a fresh checkout used as a vendored source).
-          [ -z "$ORIGIN_URL" ] && ORIGIN_URL="https://github.com/mateo-m/empo-app"
+          [ -z "$ORIGIN_URL" ] && ORIGIN_URL="https://github.com/enonkappa/emurpg"
           ISSUES_URL="$ORIGIN_URL/issues"
 
           LINE="commit: $COMMIT"
@@ -328,8 +323,7 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Automatic
-        # The file carries the iCloud keys of SPEC 9.1, and it must
-        # never go missing. A build with SOME .entitlements file
+        # The file must never go missing. A build with SOME .entitlements file
         # always signs with an entitlements blob. Naive resigners
         # (notably ESign) read that blob as their template. Without
         # it they synthesize an incomplete one that breaks document
@@ -338,11 +332,7 @@ targets:
         # Sideloadly + AltStore synthesize correctly so they work
         # regardless, but shipping an explicit file unblocks ESign
         # too.
-        # A team that cannot register the iCloud container points
-        # EMPO_ENTITLEMENTS at Empo-NoICloud.entitlements in its own
-        # Signing.xcconfig. CI leaves that file empty, so the default
-        # applies and the unsigned build carries the iCloud keys.
-        CODE_SIGN_ENTITLEMENTS: $(EMPO_ENTITLEMENTS:default=Empo.entitlements)
+        CODE_SIGN_ENTITLEMENTS: Empo.entitlements
         # The folder that the app shares with the game process.
         EMPO_APP_GROUP: group.$(PRODUCT_BUNDLE_IDENTIFIER)
         SWIFT_VERSION: "5.0"
@@ -467,7 +457,7 @@ targets:
     settings:
       base:
         PRODUCT_NAME: MvmzCore
-        PRODUCT_BUNDLE_IDENTIFIER: sh.mateo.empo.mvmzcore
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.enonkappa.emurpg.mvmzcore
         INFOPLIST_FILE: $(PROJECT_DIR)/../../cores/mvmz/Info.plist
         HEADER_SEARCH_PATHS:
           - $(PROJECT_DIR)/../../cores
@@ -627,9 +617,9 @@ targets:
           - &sdlGameController -framework GameController
       configs:
         Debug:
-          PRODUCT_BUNDLE_IDENTIFIER: sh.mateo.empo.dev
+          PRODUCT_BUNDLE_IDENTIFIER: io.github.enonkappa.emurpg.dev
         Release:
-          PRODUCT_BUNDLE_IDENTIFIER: sh.mateo.empo
+          PRODUCT_BUNDLE_IDENTIFIER: io.github.enonkappa.emurpg
     postBuildScripts:
       - name: Embed the cores
         # Empo Player opens one of them with dlopen.
@@ -713,9 +703,9 @@ targets:
           - *sdlGameController
       configs:
         Debug:
-          PRODUCT_BUNDLE_IDENTIFIER: sh.mateo.empo.dev.player
+          PRODUCT_BUNDLE_IDENTIFIER: io.github.enonkappa.emurpg.dev.player
         Release:
-          PRODUCT_BUNDLE_IDENTIFIER: sh.mateo.empo.player
+          PRODUCT_BUNDLE_IDENTIFIER: io.github.enonkappa.emurpg.player
     dependencies:
       - package: GameProbe
   MvmzCoreMac:
@@ -729,7 +719,7 @@ targets:
     settings:
       base:
         PRODUCT_NAME: MvmzCore
-        PRODUCT_BUNDLE_IDENTIFIER: sh.mateo.empo.mvmzcore
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.enonkappa.emurpg.mvmzcore
         INFOPLIST_FILE: $(PROJECT_DIR)/../../cores/mvmz/Info.plist
         HEADER_SEARCH_PATHS:
           - $(PROJECT_DIR)/../../cores
@@ -751,37 +741,16 @@ targets:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - path: Tests
-        excludes:
-          - Purchase
+      - Tests
       - TestsShared
-      - path: Empo.storekit
-        buildPhase: resources
     dependencies:
       - target: Empo
     settings:
       base:
         TEST_TARGET_NAME: Empo
-        PRODUCT_BUNDLE_IDENTIFIER: sh.mateo.empo.tests
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.enonkappa.emurpg.tests
         CODE_SIGNING_ALLOWED: "NO"
         GENERATE_INFOPLIST_FILE: "YES"
-        INFOPLIST_KEY_NSPrincipalClass: EmpoTests.EmpoTestRun
-  # The purchase tests need a start of the app after EmpoTests put the
-  # StoreKit file on the Simulator. Each test bundle gets its own start.
-  EmpoPurchaseTests:
-    type: bundle.unit-test
-    platform: iOS
-    sources:
-      - Tests/Purchase
-      - path: Empo.storekit
-        buildPhase: resources
-    dependencies:
-      - target: Empo
-    settings:
-      base:
-        TEST_TARGET_NAME: Empo
-        PRODUCT_BUNDLE_IDENTIFIER: sh.mateo.empo.purchase-tests
-        CODE_SIGNING_ALLOWED: "NO"
   EmpoMacTests:
     type: bundle.unit-test
     platform: macOS
@@ -795,7 +764,7 @@ targets:
       base:
         TEST_TARGET_NAME: EmpoMac
         TEST_HOST: $(BUILT_PRODUCTS_DIR)/Empo.app/Contents/MacOS/Empo
-        PRODUCT_BUNDLE_IDENTIFIER: sh.mateo.empo.mac-tests
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.enonkappa.emurpg.mac-tests
         GENERATE_INFOPLIST_FILE: "YES"
         SWIFT_OBJC_BRIDGING_HEADER: $(PROJECT_DIR)/src-player/SDLControllers.h
         HEADER_SEARCH_PATHS: *sdlHeaders
@@ -806,16 +775,12 @@ schemes:
       targets:
         Empo: all
         EmpoTests: [test]
-        EmpoPurchaseTests: [test]
     test:
       config: Debug
-      # Xcode runs the bundles in this order.
       targets:
         - EmpoTests
-        - EmpoPurchaseTests
     run:
       config: Debug
-      storeKitConfiguration: Empo.storekit
     profile:
       config: Release
     analyze:

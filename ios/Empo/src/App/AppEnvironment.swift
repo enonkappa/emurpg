@@ -106,10 +106,9 @@ extension EnvironmentValues {
 }
 
 enum EmpoLink {
-    static let support = URL(string: "https://empo.mateo.sh/community/")!
-    static let privacy = URL(string: "https://empo.mateo.sh/privacy/")!
-    static let terms = URL(string: "https://empo.mateo.sh/terms/")!
-    static let sourceCode = URL(string: "https://github.com/mateo-m/empo-app")!
-    static let twitter = URL(string: "https://x.com/gridplay_")!
+    static let support = URL(string: "https://github.com/enonkappa/emurpg/issues")!
+    static let privacy = URL(
+        string: "https://github.com/enonkappa/emurpg/blob/v\(AppInfo.version)/PRIVACY.md")!
+    static let sourceCode = URL(string: "https://github.com/enonkappa/emurpg")!
     static let rpgMakerFiles = URL(string: "https://www.rpgmakerweb.com/run-time-package")!
 }

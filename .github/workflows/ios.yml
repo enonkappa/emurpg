@@ -68,12 +68,14 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/prepare-xcode-project
       # The boot takes minutes, so it goes on during the build.
+      # A foldable iPhone has two displays, and `simctl io screenshot`
+      # refuses it, so this takes the newest iPhone with a plain number.
       - name: Boot a Simulator
         timeout-minutes: 10
         run: |
           read -r RUNTIME DEVICE < <(xcrun simctl list runtimes available -j | jq -r '
             [.runtimes[] | select(.platform == "iOS")] | max_by(.version | split(".") | map(tonumber)) |
-            "\(.identifier) \([.supportedDeviceTypes[] | select(.productFamily == "iPhone")] | max_by(.minRuntimeVersion) | .identifier)"')
+            "\(.identifier) \([.supportedDeviceTypes[] | select(.name | test("^iPhone [0-9]+$"))] | max_by(.name[7:] | tonumber) | .identifier)"')
           UDID="$(xcrun simctl create EmuRPG "$DEVICE" "$RUNTIME")"
           echo "SIM_UDID=$UDID" >>"$GITHUB_ENV"
           xcrun simctl boot "$UDID"

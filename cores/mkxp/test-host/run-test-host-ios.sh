@@ -25,7 +25,7 @@ set -eu
 
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 APP="$ROOT/build/mkxp-core/MkxpTests.app"
-BUNDLE_ID=sh.mateo.empo.mkxptests
+BUNDLE_ID=io.github.enonkappa.emurpg.mkxptests
 
 GAME=
 SECONDS_TO_RUN=90

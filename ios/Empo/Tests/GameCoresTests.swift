@@ -100,6 +100,15 @@ final class GameCoresTests: XCTestCase {
         XCTAssertNil(GameCores.core(forGameAt: data))
     }
 
+    func testA2000Or2003FolderAsksForTheEasyRpgCore() throws {
+        let game = try makeDirectory("easyrpg")
+        for name in ["RPG_RT.exe", "RPG_RT.ldb", "RPG_RT.lmt"] {
+            try Data().write(to: game.appendingPathComponent(name))
+        }
+
+        XCTAssertEqual(GameCores.core(forGameAt: game)?.framework, "EasyRpgCore")
+    }
+
     func testAnRGSSFolderAsksForTheRPGMakerCore() throws {
         let game = try makeDirectory("rgss")
         try Data().write(to: game.appendingPathComponent("Game.rgss3a"))
@@ -119,6 +128,8 @@ final class GameCoresTests: XCTestCase {
         XCTAssertTrue(use("Game/Game.yarb").contains(.extract))
         XCTAssertTrue(use("Game/data/System.json").contains(.extract))
         XCTAssertTrue(use("Game/Graphics/Titles/Title.png").contains(.extract))
+        XCTAssertTrue(use("Game/RPG_RT.ldb").contains(.extract))
+        XCTAssertTrue(use("Game/Title/Title.png").contains(.extract))
         XCTAssertEqual(Set(use("Game/Audio/BGM/Theme.ogg")), [.skip])
     }
 

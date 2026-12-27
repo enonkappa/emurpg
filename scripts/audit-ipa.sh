@@ -238,6 +238,7 @@ for core in $PRESENT_CORES; do
         Psdk*Core) min=15000000 ;;
         # A web view host with no engine inside.
         MvmzCore) min=50000 ;;
+        EasyRpgCore) min=5000000 ;;
         *) fail "$core has no size floor in this script" ;;
     esac
     [[ "$core_size" -ge "$min" ]] || fail "$core suspiciously small (${core_size} bytes)"

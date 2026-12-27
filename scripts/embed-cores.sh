@@ -29,6 +29,11 @@ for CORE in ${EMPO_CORES}; do
             HOW="build the MvmzCore target"
             CORE_SRC="${BUILT_PRODUCTS_DIR}/$CORE.framework"
             ;;
+        EasyRpgCore)
+            # The bridge of this core draws with UIKit.
+            [ "$PLATFORM_NAME" = macosx ] && continue
+            HOW="cores/easyrpg/build-framework-ios.sh --sdk ${PLATFORM_NAME}"
+            ;;
         *)
             echo "error: EMPO_CORES names an unknown core: $CORE" >&2
             exit 1

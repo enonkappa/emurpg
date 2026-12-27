@@ -358,7 +358,7 @@ struct MkxpCore: GameCore {
         }
         throw GameImportValidator.ImportError.unsupportedRuntime(
             String(
-                localized: "This game requires \(label). Empo does not support it right now.",
+                localized: "This game requires \(label). EmuRPG does not support it right now.",
                 comment: "The placeholder is an RPG Maker version, such as RPG Maker XP (RGSS1)."))
     }
 

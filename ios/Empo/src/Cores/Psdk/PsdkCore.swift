@@ -75,7 +75,7 @@ struct PsdkCore: GameCore {
         if PsdkGame.isGameRoot(root) {
             guard let version = PsdkGame.bytecodeVersion(root), !Self.rubies.contains(version) else { return }
             throw GameImportValidator.ImportError.unsupportedRuntime(
-                String(localized: "Empo can't run games from this version of Pokémon Studio yet.")
+                String(localized: "EmuRPG can't run games from this version of Pokémon Studio yet.")
             )
         }
         guard PsdkGame.isStudioProject(root) else { return }

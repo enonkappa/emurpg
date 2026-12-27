@@ -334,7 +334,7 @@ struct MkxpEngineSection: View {
                     set: { state.settings.postloadScripts = $0 }
                 ),
                 description:
-                    "Run Empo's fix-up scripts after the game loads. They add the cheat menu and patch common RPG Maker and Pokemon Essentials problems."
+                    "Run EmuRPG's fix-up scripts after the game loads. They add the cheat menu and patch common RPG Maker and Pokemon Essentials problems."
             )
 
             MkxpEngineRow(state: state, field: .pathCache) {

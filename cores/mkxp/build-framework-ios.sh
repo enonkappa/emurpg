@@ -82,7 +82,7 @@ cp -R "$CORE/$SDK/ruby-stdlib" "$RES/Ruby"
 
 # GameImportValidator reads EmpoCoreRGSSVersionMask at import, before
 # any core is open.
-finish_framework "$FW" MkxpCore sh.mateo.empo.mkxpcore "$CORE_VERSION" "$CORE/licenses.json" "
+finish_framework "$FW" MkxpCore io.github.enonkappa.emurpg.mkxpcore "$CORE_VERSION" "$CORE/licenses.json" "
 	<key>EmpoCoreRGSSVersionMask</key><integer>$RGSS_MASK</integer>"
 
 "$ROOT/cores/mkxp/check-framework.sh" --framework "$FW" --sdk "$SDK"

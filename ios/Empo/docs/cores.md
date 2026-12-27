@@ -7,7 +7,7 @@ description: What a game core is, what it must export, and the rules a launcher 
 
 A core is one dynamic framework that holds a whole game engine. It carries
 its own Ruby, its own classes, its own SDL or SFML, and its own assets. Empo
-has six:
+has seven:
 
 - `MkxpCore.framework`: mkxp-z, with Ruby 1.8, 1.9 and 3.1, on SDL2.
 - `Psdk25Core.framework`, `Psdk30Core.framework`, `Psdk32Core.framework` and
@@ -20,6 +20,11 @@ has six:
   these games ships its own JavaScript engine, so the core holds no engine.
   It serves the game folder to the web view, and its `runtime.js` gives the
   game the NW.js names it reads, such as `require("fs")`.
+- `EasyRpgCore.framework`: EasyRPG Player for RPG Maker 2000 and 2003, built
+  as its libretro core. `cores/easyrpg/easyrpg_session.cpp` is the libretro
+  frontend, and it also builds on a Mac for `smoke_test.cpp`. The framework
+  has the free EasyRPG RTP. It plays MIDI with the sound set of
+  `MkxpCore.framework`. The Mac app does not have this core yet.
 
 Both engines declare a class named `ViewportElement` at global scope, and both
 carry a full Ruby. Linking both into one binary makes them share those names.

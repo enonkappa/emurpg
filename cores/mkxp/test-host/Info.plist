@@ -7,7 +7,7 @@
 	<key>CFBundleExecutable</key>
 	<string>MkxpTests</string>
 	<key>CFBundleIdentifier</key>
-	<string>sh.mateo.empo.mkxptests</string>
+	<string>io.github.enonkappa.emurpg.mkxptests</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>

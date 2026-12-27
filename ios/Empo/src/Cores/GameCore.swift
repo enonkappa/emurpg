@@ -104,7 +104,7 @@ extension GameCore {
     func titlePicture(at root: URL) -> URL? { nil }
     var usesFolderName: Bool { false }
 
-    /// The smooth scaling setting of the PSDK and MV/MZ cores.
+    /// The smooth scaling setting of the PSDK, MV/MZ and EasyRPG cores.
     func smoothScaling(_ settings: GameSettings) -> CoreSetting {
         CoreSetting(
             GAMECORE_SETTING_SMOOTH_SCALING, settings.smoothScaling ?? GameConfigDefaults.engineSmoothScaling)
@@ -131,7 +131,7 @@ extension GameCore {
 
     var notInThisBuildMessage: String {
         String(
-            localized: "This build of Empo has no \(displayName), so it can't run this game.",
+            localized: "This build of EmuRPG has no \(displayName), so it can't run this game.",
             comment: "The placeholder is a game core name, such as PSDK core for Ruby 3.0."
         )
     }
@@ -163,7 +163,7 @@ extension GameCore {
 
 enum GameCores {
     /// The first core that accepts a folder runs it.
-    static let all: [any GameCore] = PsdkCore.all + [MvmzCore(), MkxpCore()]
+    static let all: [any GameCore] = PsdkCore.all + [MvmzCore(), EasyRpgCore(), MkxpCore()]
 
     static var inThisBuild: [any GameCore] { all.filter(\.isInThisBuild) }
 

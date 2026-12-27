@@ -101,7 +101,7 @@ for ruby in "${RUBIES[@]}"; do
     # framework bundle.
     cp -R "$CORE/support/${ruby:0:1}.${ruby:1}" "$RES/PsdkSupport"
 
-    finish_framework "$FW" "$NAME" "sh.mateo.empo.psdk${ruby}core" "$CORE_VERSION" "$CORE/licenses.json"
+    finish_framework "$FW" "$NAME" "io.github.enonkappa.emurpg.psdk${ruby}core" "$CORE_VERSION" "$CORE/licenses.json"
 
     "$ROOT/cores/psdk/check-framework.sh" --framework "$FW" --sdk "$SDK"
 done

@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-only
 
-# Starts the Debug app on a booted Simulator, plays the EasyRPG test games
-# for RPG Maker 2000 and 2003 in it, and takes pictures of the screen. The
-# script fails when the app stops.
+# Starts the Debug app on a booted Simulator, plays a game of each RPG Maker
+# version in it, and takes pictures of the screen. The games for 2000 and
+# 2003 are the EasyRPG test games. The script fails when the app stops or
+# when a game writes no log.
 #
 # Usage: scripts/simulator-smoke.sh <udid> <Empo.app> <picture folder>
 set -euo pipefail
@@ -27,41 +28,60 @@ git init -q "$TEMP"
 git -C "$TEMP" fetch -q --depth 1 https://github.com/EasyRPG/TestGame.git "$TESTGAME_COMMIT"
 git -C "$TEMP" checkout -q FETCH_HEAD
 
-# Usage: start <name of the pictures> [game title]
+# A running game leaves this file, and the next start of the app then
+# reports a crash instead of opening the next game.
+MARKER="$(sed -n 's/.*sessionActiveMarkerName = "\(.*\)"/\1/p' \
+    "$ROOT/ios/GameProbe/Sources/GameProbe/Backup/BackupSet/BackupSetRules.swift")"
+[ -n "$MARKER" ]
+
+# Usage: start <name of the pictures> [game title] [keys] [turns]
+#
+# Every Simulator reports a game controller, and the app hides the touch
+# controls for it. EMPO_UITEST_CONTROLLER=none makes the app ignore it.
 start() {
-    local pid second
-    # Return at 6 s starts a new game, and the arrow keys then walk.
+    local begin=$SECONDS pid second
+    find "$DATA/Documents" -name "$MARKER" -delete
     # `simctl launch` prints "<bundle id>: <pid>". A Simulator app is a
     # macOS process, so kill -0 sees it.
-    pid="$(SIMCTL_CHILD_EMPO_AUTOSTART_GAME="${2:-}" SIMCTL_CHILD_EMPO_AUTOKEYS="6:40,10:81,11:81,12:79,13:40" \
+    pid="$(SIMCTL_CHILD_EMPO_AUTOSTART_GAME="${2:-}" SIMCTL_CHILD_EMPO_AUTOKEYS="${3:-}" \
+        SIMCTL_CHILD_EMPO_AUTOROTATE="${4:-}" SIMCTL_CHILD_EMPO_UITEST_CONTROLLER=none \
         xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE_ID" \
         -whatsNewSeenVersion 999 -disclaimerAcknowledgedVersion 999 -debugLogs YES |
         awk '{print $NF}')"
-    for second in 8 12 20; do
-        while [ "$SECONDS" -lt $((BEGIN + second)) ]; do sleep 1; done
+    for second in 8 14 24; do
+        while [ "$SECONDS" -lt $((begin + second)) ]; do sleep 1; done
         xcrun simctl io "$UDID" screenshot "$PICTURES/$1-$second.png" >/dev/null 2>&1
         kill -0 "$pid" 2>/dev/null || {
             echo "error: the app stopped in $1" >&2
-            exit 1
+            FAILED=1
+            break
         }
     done
+    [ -n "${2:-}" ] || return 0
+    cat "$DATA/Documents/Games/$2/Logs"/2*.log >"$PICTURES/$1.log" 2>/dev/null || {
+        echo "error: $2 did not start, because it has no log" >&2
+        FAILED=1
+    }
 }
 
-BEGIN=$SECONDS
+FAILED=0
 start empty-library
+
+mkdir -p "$DATA/Documents/Games"
+"$ROOT/scripts/make-test-games.py" "$DATA/Documents/Games" >"$TEMP/titles"
 for version in 2000 2003; do
     GAME="$TEMP/TestGame-$version"
     TITLE="$(sed -n 's/^GameTitle=//p' "$GAME/RPG_RT.ini" | tr -d '\r')"
     mkdir -p "$DATA/Documents/Games/$TITLE"
     cp -R "$GAME" "$DATA/Documents/Games/$TITLE/Game"
-    BEGIN=$SECONDS
-    start "game-$version" "$TITLE"
-    LOG="$(find "$DATA/Documents/Games/$TITLE/Logs" -name '*.log' ! -name 'session-history.log' | tail -n 1)"
-    [ -n "$LOG" ] || {
-        echo "error: $TITLE did not start, because it has no log" >&2
-        exit 1
-    }
-    cp "$LOG" "$PICTURES/game-$version.log"
+    # Return (40) picks the language and starts the game. Then the arrow
+    # keys (81 down, 79 right) walk.
+    start "game-$version" "$TITLE" "6:40,10:40,16:81,17:81,18:81,19:79,20:79,21:79" \
+        "$([ "$version" = 2000 ] || echo 15:landscape)"
 done
-BEGIN=$SECONDS
+# Each game moves a square to the right with the arrow key.
+while IFS= read -r TITLE; do
+    start "${TITLE// /-}" "$TITLE" "9:79,10:79,11:79,12:79,16:79,17:79,18:79,19:79,20:79,21:79"
+done <"$TEMP/titles"
 start full-library
+exit "$FAILED"

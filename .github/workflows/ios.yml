@@ -56,6 +56,12 @@ jobs:
           sudo apt-get update && sudo apt-get install -y libsqlite3-dev
       - run: scripts/run-swift-tests.sh ios/GameProbe
       - run: node --test tools/mvmz-cheats.test.mjs
+      # Only a Mac compiles the app, and GitHub can have none free for hours.
+      # This finds a syntax error without one.
+      - name: Check the syntax of the app
+        run: |
+          git ls-files 'ios/Empo/*.swift' | xargs swiftc -frontend -parse 2>&1 | grep "error:" | head -40 | tee errors
+          ! [ -s errors ]
 
   simulator:
     name: App tests and test games

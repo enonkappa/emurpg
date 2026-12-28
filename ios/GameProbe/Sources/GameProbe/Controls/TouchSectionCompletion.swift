@@ -25,4 +25,29 @@ public enum TouchSectionCompletion {
             return (section, false)
         }
     }
+
+    /// Leaves out the side that the user has not edited, so that
+    /// `complete` derives it from the side that they did edit. A side
+    /// has no edits when it equals the stock layout, or `filledIn`, the
+    /// side that the last derivation gave.
+    public static func withoutUneditedSide(
+        _ section: TouchSection,
+        stock: TouchSection,
+        filledIn: TouchSection = TouchSection()
+    ) -> TouchSection {
+        if let filled = filledIn.portrait, section.portrait == filled {
+            return section.landscape == stock.landscape
+                ? stock : TouchSection(landscape: section.landscape)
+        }
+        if let filled = filledIn.landscape, section.landscape == filled {
+            return section.portrait == stock.portrait
+                ? stock : TouchSection(portrait: section.portrait)
+        }
+        guard section.portrait != nil, section.landscape != nil else { return section }
+        switch (section.portrait == stock.portrait, section.landscape == stock.landscape) {
+        case (true, false): return TouchSection(landscape: section.landscape)
+        case (false, true): return TouchSection(portrait: section.portrait)
+        default: return section
+        }
+    }
 }

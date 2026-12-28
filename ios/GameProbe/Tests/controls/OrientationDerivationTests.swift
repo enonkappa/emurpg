@@ -420,6 +420,51 @@ final class OrientationDerivationTests: XCTestCase {
         }
     }
 
+    // MARK: - The side with no edits
+
+    func testASideWithNoEditsIsLeftOut() {
+        let stock = stockSection()
+        let edited = samplePortraitLayout()
+
+        XCTAssertEqual(
+            TouchSectionCompletion.withoutUneditedSide(stock, stock: stock), stock,
+            "With no edits, both sides stay.")
+        XCTAssertEqual(
+            TouchSectionCompletion.withoutUneditedSide(
+                TouchSection(portrait: edited, landscape: stock.landscape), stock: stock),
+            TouchSection(portrait: edited))
+        XCTAssertEqual(
+            TouchSectionCompletion.withoutUneditedSide(
+                TouchSection(portrait: stock.portrait, landscape: edited), stock: stock),
+            TouchSection(landscape: edited))
+    }
+
+    func testADerivedSideIsLeftOutUntilTheUserEditsIt() {
+        let stock = stockSection()
+        let edited = samplePortraitLayout()
+        let full = TouchSectionCompletion.complete(TouchSection(portrait: edited), metrics: metrics).section
+        let filledIn = TouchSection(landscape: full.landscape)
+
+        XCTAssertEqual(
+            TouchSectionCompletion.withoutUneditedSide(full, stock: stock, filledIn: filledIn),
+            TouchSection(portrait: edited))
+
+        var both = full
+        both.landscape?.dpad?.x += 0.1
+        XCTAssertEqual(
+            TouchSectionCompletion.withoutUneditedSide(both, stock: stock, filledIn: filledIn), both)
+
+        let undone = TouchSection(portrait: stock.portrait, landscape: full.landscape)
+        XCTAssertEqual(
+            TouchSectionCompletion.withoutUneditedSide(undone, stock: stock, filledIn: filledIn), stock,
+            "A derived side must not become the source of the stock side.")
+    }
+
+    private func stockSection() -> TouchSection {
+        let builtins = ProfileMaterializer.Builtins(keys: [BuiltinLayout.Key(label: "Z", code: "KeyZ")])
+        return TouchSection(portrait: builtins.portrait, landscape: builtins.landscape)
+    }
+
     private func assertNoOverlaps(
         layout: TouchLayout,
         isLandscape: Bool,

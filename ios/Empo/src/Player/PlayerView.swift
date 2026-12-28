@@ -548,8 +548,10 @@ struct PlayerView: View {
             .padding(.horizontal, Spacing.lg)
             .padding(.vertical, Spacing.md)
             .background(Color.black.opacity(Scrim.heavy))
-            .clipShape(Capsule())
+            // Text on more than one line runs into the ends of a capsule.
+            .clipShape(.rect(cornerRadius: Radius.xl))
             .chromeHitRegion()
+            .padding(.horizontal, Spacing.xl)
             .padding(.bottom, safeArea.bottom + Spacing.md)
         }
     }

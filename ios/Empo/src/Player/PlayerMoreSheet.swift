@@ -41,73 +41,77 @@ struct PlayerMoreSheet: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: Spacing.lg) {
-                VStack(spacing: 0) {
-                    InterleavedRows {
-                        if let onCheats {
-                            SheetRow(icon: "wand.and.stars", label: "Show cheats") {
-                                onCheats()
+            // On its side, an iPhone is shorter than the full menu.
+            ScrollView {
+                VStack(spacing: Spacing.lg) {
+                    VStack(spacing: 0) {
+                        InterleavedRows {
+                            if let onCheats {
+                                SheetRow(icon: "wand.and.stars", label: "Show cheats") {
+                                    onCheats()
+                                    dismiss()
+                                }
+                            }
+                            if let multiplier = FastForwardArbiter.usableMultiplier(
+                                fastForwardMultiplier)
+                            {
+                                MenuToggleRow(
+                                    icon: "hare.fill",
+                                    label: "Fast forward (\(multiplier)x)",
+                                    isOn: $fastForwardActive
+                                )
+                            }
+                            if settings.diagnosticsOverlay {
+                                MenuToggleRow(
+                                    icon: "ladybug.fill",
+                                    label: "Diagnostics overlay",
+                                    isOn: $showDebugOverlay
+                                )
+                            }
+                            if showControllerRemap {
+                                SheetRow(icon: "gamecontroller.fill", label: "Controller buttons") {
+                                    onControllerRemap()
+                                    dismiss()
+                                }
+                            }
+                            SheetRow(icon: "square.on.square", label: "Layout profile") {
+                                onLayoutProfile()
                                 dismiss()
                             }
-                        }
-                        if let multiplier = FastForwardArbiter.usableMultiplier(
-                            fastForwardMultiplier)
-                        {
-                            MenuToggleRow(
-                                icon: "hare.fill",
-                                label: "Fast forward (\(multiplier)x)",
-                                isOn: $fastForwardActive
-                            )
-                        }
-                        if settings.diagnosticsOverlay {
-                            MenuToggleRow(
-                                icon: "ladybug.fill",
-                                label: "Diagnostics overlay",
-                                isOn: $showDebugOverlay
-                            )
-                        }
-                        if showControllerRemap {
-                            SheetRow(icon: "gamecontroller.fill", label: "Controller buttons") {
-                                onControllerRemap()
-                                dismiss()
-                            }
-                        }
-                        SheetRow(icon: "square.on.square", label: "Layout profile") {
-                            onLayoutProfile()
-                            dismiss()
                         }
                     }
-                }
-                // A card fill on the material of the sheet shows as a
-                // flat white panel.
-                .clipShape(.rect(cornerRadius: Radius.md))
+                    // A card fill on the material of the sheet shows as a
+                    // flat white panel.
+                    .clipShape(.rect(cornerRadius: Radius.md))
 
-                VStack(spacing: 0) {
-                    InterleavedRows {
-                        SheetRow(icon: "pause.fill", label: pauseLabel) {
-                            onPause()
-                            dismiss()
-                        }
-                        if onQuit != nil {
-                            SheetRow(icon: "xmark", label: quitLabel, role: .destructive) {
-                                confirmQuit = true
+                    VStack(spacing: 0) {
+                        InterleavedRows {
+                            SheetRow(icon: "pause.fill", label: pauseLabel) {
+                                onPause()
+                                dismiss()
+                            }
+                            if onQuit != nil {
+                                SheetRow(icon: "xmark", label: quitLabel, role: .destructive) {
+                                    confirmQuit = true
+                                }
                             }
                         }
                     }
-                }
-                .clipShape(.rect(cornerRadius: Radius.md))
-                .alert(quitQuestion, isPresented: $confirmQuit) {
-                    Button("Cancel", role: .cancel) {}
-                    Button("Quit", role: .destructive) {
-                        onQuit?()
-                        dismiss()
+                    .clipShape(.rect(cornerRadius: Radius.md))
+                    .alert(quitQuestion, isPresented: $confirmQuit) {
+                        Button("Cancel", role: .cancel) {}
+                        Button("Quit", role: .destructive) {
+                            onQuit?()
+                            dismiss()
+                        }
+                    } message: {
+                        Text("Progress you haven't saved will be lost.")
                     }
-                } message: {
-                    Text("Progress you haven't saved will be lost.")
                 }
+                .padding(Spacing.xl)
+                .intrinsicSheetContent(size: $sheetSize)
             }
-            .padding(Spacing.xl)
-            .intrinsicSheetContent(size: $sheetSize)
+            .scrollBounceBehavior(.basedOnSize)
             // A solid background here shows as a flat white panel
             // over the game.
             .navigationTitle("More")

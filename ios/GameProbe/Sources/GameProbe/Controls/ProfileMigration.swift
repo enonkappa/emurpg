@@ -15,8 +15,9 @@ public enum FNV1a {
     }
 }
 
-/// Profiles never store sparse sections. A sparse section resolves
-/// against whatever game it is pinned to, which breaks portability.
+/// A profile never stores a sparse side. A sparse side resolves
+/// against whatever game it is pinned to, which breaks portability. A
+/// whole side can be absent: it then derives from the other side.
 public enum ProfileMaterializer {
     public struct Builtins: Sendable {
         public var portrait: TouchLayout

@@ -112,14 +112,12 @@ struct ImportRootPickerSheet: View {
                     headerHeight = newHeight
                 }
 
-                if stepChoices.count > maxVisibleRows {
-                    ScrollView {
-                        choiceRows
-                    }
-                    .frame(height: listHeight)
-                } else {
+                // On its side, an iPhone is shorter than the list height.
+                ScrollView {
                     choiceRows
                 }
+                .scrollBounceBehavior(.basedOnSize)
+                .frame(maxHeight: listHeight)
             }
             .navigationTitle(navigationTitle)
             .navigationBarTitleDisplayMode(.inline)

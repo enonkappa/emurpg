@@ -48,9 +48,10 @@ struct ActionButtonModel: PlacedControl, Equatable {
     }
 }
 
-/// Each game keeps one layout for each orientation. Fractions do not
-/// survive a rotation: a portrait 0.09 vertical gap is 79pt, but on a
-/// wide screen it is 37pt and overlaps the 56pt button.
+/// Each game keeps one layout for each orientation. Until the user
+/// edits both, the other one derives from the edited one. Fractions do
+/// not survive a rotation: a portrait 0.09 vertical gap is 79pt, but on
+/// a wide screen it is 37pt and overlaps the 56pt button.
 enum ControlsOrientation: String, Codable {
     case portrait
     case landscape
@@ -97,6 +98,10 @@ class ControlsLayout {
     /// A snapshot from resolution time. A live recomputation can show
     /// metrics drift as a user edit, so auto-create compares with this.
     private var ambientBaseline: TouchSection?
+
+    /// The side that derives from the other one, because the user has
+    /// not edited it.
+    private var filledIn = TouchSection()
 
     enum Role: Equatable {
         case player
@@ -519,6 +524,7 @@ class ControlsLayout {
         }
 
         clearEditUndoStack()
+        carryEditsOver()
         replaceControls(active: inactive, inactive: active)
         currentOrientation = new
     }
@@ -573,8 +579,10 @@ class ControlsLayout {
             clearEditUndoStack()
         }
 
-        let resolved = controlsPair(ambientResolved())
-        ambientBaseline = touchSection(active: resolved.active, inactive: resolved.inactive)
+        let ambient = ambientResolved()
+        let resolved = controlsPair(ambient.layout)
+        filledIn = ambient.filledIn
+        ambientBaseline = storedForm(of: ambient)
         inactive = resolved.inactive
         animateReset(to: resolved.active)
     }
@@ -865,6 +873,7 @@ class ControlsLayout {
             try editorSave()
             return
         }
+        carryEditsOver()
         guard let container = currentContainer, currentGameID != nil else { return }
         let store = LayoutProfilesManager.store
 
@@ -872,9 +881,9 @@ class ControlsLayout {
         case .pinnedProfile(let name):
             var changed = false
             var failure: Error?
-            let section = materializedTouchSection()
+            let section = storedTouchSection()
             let controlsOnDisk = store.readProfile(name)?.touch.map { existing in
-                ProfileMaterializer.canonicalBytes(materialized(user: existing, manifest: nil))
+                ControlsManifestSerializer.serialize(storedForm(of: profileLayout(existing)))
             }
             if controlsOnDisk != ControlsManifestSerializer.serialize(section) {
                 do {
@@ -914,11 +923,11 @@ class ControlsLayout {
             // at crash teardown must not create one.
             guard editSessionActive else { return }
             guard let baseline = ambientBaseline else { return }
-            guard materializedTouchSection() != baseline || screenEditsDirty else { return }
+            guard storedTouchSection() != baseline || screenEditsDirty else { return }
             let base = currentGameTitle ?? container.url.lastPathComponent
             let name = store.uniqueName(base: base)
             do {
-                try store.createProfile(name, touch: materializedTouchSection())
+                try store.createProfile(name, touch: storedTouchSection())
             } catch {
                 NSLog("layout profile: create of \(name) failed: \(error)")
                 throw error
@@ -968,18 +977,33 @@ class ControlsLayout {
         }
     }
 
-    /// Never sparse. A sparse section resolves against the next game
-    /// that pins the profile.
-    func materializedTouchSection() -> TouchSection {
-        touchSection(active: active, inactive: inactive)
+    /// The side that the user has not edited is absent. A present side
+    /// is never sparse, because a sparse side resolves against the next
+    /// game that pins the profile.
+    private func storedTouchSection() -> TouchSection {
+        TouchSectionCompletion.withoutUneditedSide(
+            touchSection(active: active, inactive: inactive), stock: stockSection, filledIn: filledIn)
+    }
+
+    /// Derives the side that is not on the screen again when the user
+    /// has not edited it. The side on the screen must not move here.
+    private func carryEditsOver() {
+        guard editSessionActive else { return }
+        let stored = storedTouchSection()
+        let derived = controlsPair(materialized(user: stored, manifest: nil)).inactive
+        // The models get new ids in each conversion, so compare the specs.
+        guard Self.touchLayout(from: derived) != Self.touchLayout(from: inactive) else { return }
+        inactive = derived
+        filledIn = Self.sides(of: touchSection(active: active, inactive: inactive), absentFrom: stored)
     }
 
     func editorSave() throws {
         guard let name = editorProfileName else { return }
+        carryEditsOver()
         let store = LayoutProfilesManager.store
         defer { LayoutProfilesManager.postProfileChange(name: name, from: self) }
         do {
-            try store.writeProfile(name, touch: materializedTouchSection())
+            try store.writeProfile(name, touch: storedTouchSection())
             if screenEditsDirty {
                 let merged = mergedScreenPlacements(profile: name, store: store)
                 try store.writeScreen(name, portrait: merged.portrait, landscape: merged.landscape)
@@ -1059,15 +1083,48 @@ class ControlsLayout {
             applyBuiltinLayout()
         }
 
-        let ambient = controlsPair(ambientResolved())
-        ambientBaseline = touchSection(active: ambient.active, inactive: ambient.inactive)
+        ambientBaseline = storedForm(of: ambientResolved())
+    }
+
+    private typealias ResolvedLayout = (
+        layout: ProfileMaterializer.MaterializedTouch, filledIn: TouchSection
+    )
+
+    private func applyProfileSection(_ touch: TouchSection) {
+        resolutionInvolvesDerivation = false
+        let profile = profileLayout(touch)
+        apply(profile.layout)
+        filledIn = profile.filledIn
     }
 
     /// Profile gaps complete against the builtin only. A game manifest
     /// would put values of one game into a portable profile.
-    private func applyProfileSection(_ touch: TouchSection) {
-        resolutionInvolvesDerivation = false
-        apply(materialized(user: touch, manifest: nil))
+    ///
+    /// Older versions saved the stock layout for a side with no edits.
+    /// That side derives from the other one here too.
+    private func profileLayout(_ touch: TouchSection) -> ResolvedLayout {
+        var touch = touch
+        // Sync leaves out an empty list, and the stock layout has one.
+        if touch.portrait?.actionButtons == nil { touch.portrait?.actionButtons = [] }
+        if touch.landscape?.actionButtons == nil { touch.landscape?.actionButtons = [] }
+        let stored = TouchSectionCompletion.withoutUneditedSide(touch, stock: stockSection)
+        let layout = materialized(user: stored, manifest: nil)
+        return (layout, Self.sides(of: Self.section(of: layout), absentFrom: stored))
+    }
+
+    private var stockSection: TouchSection {
+        Self.section(of: materialized(user: nil, manifest: nil))
+    }
+
+    private func storedForm(of resolved: ResolvedLayout) -> TouchSection {
+        TouchSectionCompletion.withoutUneditedSide(
+            Self.section(of: resolved.layout), stock: stockSection, filledIn: resolved.filledIn)
+    }
+
+    private static func sides(of full: TouchSection, absentFrom stored: TouchSection) -> TouchSection {
+        TouchSection(
+            portrait: stored.portrait == nil ? full.portrait : nil,
+            landscape: stored.landscape == nil ? full.landscape : nil)
     }
 
     private func applyResolvedLayout() {
@@ -1092,14 +1149,14 @@ class ControlsLayout {
     }
 
     /// The layout of the chain without the pin of the game.
-    private func ambientResolved() -> ProfileMaterializer.MaterializedTouch {
+    private func ambientResolved() -> ResolvedLayout {
         if let manifest = activeManifest?.touch {
-            return materialized(user: nil, manifest: manifest)
+            return (materialized(user: nil, manifest: manifest), TouchSection())
         }
         let defaultTouch = LayoutProfilesManager.defaultProfileName.flatMap {
             LayoutProfilesManager.store.validTouch($0)
         }
-        return materialized(user: defaultTouch, manifest: nil)
+        return profileLayout(defaultTouch ?? stockSection)
     }
 
     private func materialized(
@@ -1281,6 +1338,15 @@ class ControlsLayout {
     private func apply(_ layout: ProfileMaterializer.MaterializedTouch) {
         let pair = controlsPair(layout)
         replaceControls(active: pair.active, inactive: pair.inactive)
+        filledIn = TouchSection()
+    }
+
+    /// The form that a section has after the trip through the controls,
+    /// so that it compares equal to `touchSection(active:inactive:)`.
+    private static func section(of layout: ProfileMaterializer.MaterializedTouch) -> TouchSection {
+        TouchSection(
+            portrait: touchLayout(from: controls(from: layout.portrait, .portrait)),
+            landscape: touchLayout(from: controls(from: layout.landscape, .landscape)))
     }
 
     private func touchSection(active: OrientedControls, inactive: OrientedControls) -> TouchSection {

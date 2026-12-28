@@ -118,7 +118,8 @@ holds `libmvmz.a`, which defines only the names of `mvmz_core.h`.
 `cores/mvmz/fetch.sh` downloads it before the MvmzCore target builds.
 The target links the library with `mvmz_app_bridge.m`, which puts the web view
 in its own window and in the launcher's region, and answers the launcher
-interface with the core's calls.
+interface with the core's calls. `cheats.js` is the cheat menu. The bridge runs
+it in the game page when the launcher sends HOME with the cheats on.
 
 Every core exports the same `gamecore_*` names. Each forwarder looks the name
 up in the one core it opened, so the names do not meet.

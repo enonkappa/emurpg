@@ -124,6 +124,9 @@ audit_core() {
     local core="$1"
     local bin="$APP/Frameworks/$core.framework/$core"
     [[ -f "$bin" ]] || fail "$core.framework has no $core binary"
+    if [[ "$core" == MvmzCore && ! -f "$APP/Frameworks/$core.framework/cheats.js" ]]; then
+        fail "$core.framework has no cheats.js, so its cheat menu cannot open"
+    fi
     has_platform "$bin" 2 || fail "$core is not device (platform 2)"
     ! has_platform "$bin" 7 || fail "$core contains simulator objects"
 

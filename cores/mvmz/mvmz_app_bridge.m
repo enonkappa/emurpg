@@ -357,7 +357,30 @@ void gamecore_setGamePath(const char *path) {
     gGamePath = path ? @(path) : nil;
 }
 
+// cheats.js opens the menu, or closes it when it is open.
+static void toggleCheatMenu(void) {
+    NSString *path = [[NSBundle bundleForClass:MvmzHostView.class] pathForResource:@"cheats" ofType:@"js"];
+    NSData *script = path ? [NSData dataWithContentsOfFile:path] : nil;
+    if (!script) {
+        logLine(@"the cheat menu is not in this build");
+        return;
+    }
+    [gWebView evaluateJavaScript:[[NSString alloc] initWithData:script encoding:NSUTF8StringEncoding]
+               completionHandler:^(id result, NSError *error) {
+                   if (error) {
+                       logLine([NSString stringWithFormat:@"the cheat menu did not open: %@", error]);
+                   }
+               }];
+}
+
+// The launcher opens the cheat menu with HOME while the cheats are on.
 void gamecore_injectKeyEvent(int scancode, int pressed) {
+    if (gCheatsEnabled && scancode == GAMECORE_SCANCODE_HOME) {
+        if (pressed) {
+            toggleCheatMenu();
+        }
+        return;
+    }
     mvmz_inject_key(scancode, pressed);
 }
 

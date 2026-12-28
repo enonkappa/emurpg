@@ -31,6 +31,7 @@ With a free Apple Account, the app stops opening after 7 days. Install it again 
 1. Copy the game to the device, for example with the Files app, AirDrop, or a download in Safari. A `.zip`, `.7z`, or `.rar` file, a self-extracting `.exe`, or a folder works.
 2. In EmuRPG, tap **+** and pick it. The app finds the engine that the game needs.
 3. Tap the game. You can move and resize the buttons on the screen. Game controllers and keyboards work too.
+4. For cheats, tap **More** during a game, then **Show cheats**. RPG Maker 2000, 2003, and PSDK games have none.
 
 RPG Maker 2000 and 2003 games need no RTP download. The app has the free replacement from the EasyRPG project. Some XP, VX, and VX Ace games need the RTP: add it in **Settings > RPG Maker files**.
 

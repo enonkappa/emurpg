@@ -1186,6 +1186,8 @@ struct GameLibraryView: View {
                 try? await Task.sleep(for: .seconds(second))
                 // A launch warning can hold the game back past the plan.
                 guard EmpoCoreIsOpen() != 0 else { return }
+                // HOME opens the cheat menu, as "Show cheats" does.
+                if code == Int32(GAMECORE_SCANCODE_HOME) { gamecore_setCheatsEnabled(true) }
                 EngineSessionCoordinator.shared.injectKeyTap(scancode: code, holdMilliseconds: 200)
             }
         }

@@ -91,9 +91,14 @@ for version in 2000 2003; do
     start "game-$version" "$TITLE" "6:40,10:40,16:81,17:81,18:81,19:79,20:79,21:79" \
         "$([ "$version" = 2000 ] || echo 15:landscape)"
 done
-# Each game moves a square to the right with the arrow key.
+# Each game moves a square to the right with the arrow key. The last picture
+# of MV and MZ shows the cheat menu, which HOME (74) opens.
 while IFS= read -r TITLE; do
-    start "${TITLE// /-}" "$TITLE" "9:79,10:79,11:79,12:79,16:79,17:79,18:79,19:79,20:79,21:79"
+    KEYS="9:79,10:79,11:79,12:79,16:79,17:79,18:79,19:79,20:79,21:79"
+    case "$TITLE" in
+        "Test MV" | "Test MZ") KEYS="$KEYS,22:74" ;;
+    esac
+    start "${TITLE// /-}" "$TITLE" "$KEYS"
 done <"$TEMP/titles"
 start full-library
 exit "$FAILED"

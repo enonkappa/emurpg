@@ -15,6 +15,9 @@ struct MvmzCore: GameCore {
     /// removes its web view.
     var canKillSession: Bool { true }
 
+    /// cores/mvmz/cheats.js is the menu.
+    var supportsCheats: Bool { true }
+
     // MV and MZ read B as nothing, and Shift as dash (Input.keyMapper in
     // rpg_core.js and rmmz_core.js).
     func defaultKeys(forGameAt root: URL) -> [GameKey] {

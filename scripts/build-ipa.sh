@@ -3,7 +3,9 @@
 
 # Builds the unsigned iPhone and iPad app and packs it as an .ipa for
 # AltStore, SideStore, Sideloadly, and similar tools.
-# Run it after `xcodegen generate`. It needs macOS with Xcode 27.1 or later.
+# Run it after `xcodegen generate`. It needs macOS with Xcode 27.1 or later,
+# or Xcode 26 with EMURPG_SDK_26 in Signing.xcconfig (see
+# .github/actions/prepare-xcode-project).
 #
 # Usage: scripts/build-ipa.sh    Prints the path of the .ipa on stdout.
 set -euo pipefail

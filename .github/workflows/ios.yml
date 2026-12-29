@@ -23,8 +23,15 @@ permissions:
 
 jobs:
   ipa:
-    name: Unsigned .ipa
-    runs-on: xcode-27
+    name: Unsigned .ipa (${{ matrix.runner }})
+    # xcode-27 builds the app as it ships. GitHub often has no xcode-27
+    # Mac free for hours, so macos-26 builds it too, with Xcode 26.6 and
+    # without the iOS 27.1 features (see EMURPG_SDK_26).
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [xcode-27, macos-26]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -35,11 +42,11 @@ jobs:
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: xcodebuild-log
+          name: xcodebuild-log${{ matrix.runner != 'xcode-27' && format('-{0}', matrix.runner) || '' }}
           path: build/xcodebuild.log
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: EmuRPG-ipa
+          name: EmuRPG-ipa${{ matrix.runner != 'xcode-27' && format('-{0}', matrix.runner) || '' }}
           path: build/ipa/EmuRPG.ipa
 
   package-tests:
@@ -64,8 +71,15 @@ jobs:
           ! [ -s errors ]
 
   simulator:
-    name: App tests and test games
-    runs-on: xcode-27
+    name: App tests and test games (${{ matrix.runner }})
+    # xcode-27 builds the app as it ships. GitHub often has no xcode-27
+    # Mac free for hours, so macos-26 builds it too, with Xcode 26.6 and
+    # without the iOS 27.1 features (see EMURPG_SDK_26).
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [xcode-27, macos-26]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
     env:
       DERIVED_DATA: ${{ github.workspace }}/build/DerivedData-simulator
@@ -123,7 +137,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: simulator
+          name: simulator${{ matrix.runner != 'xcode-27' && format('-{0}', matrix.runner) || '' }}
           path: |
             build/screens
             build/simulator.log

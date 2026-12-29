@@ -27,14 +27,21 @@ struct SheetBarButton: View {
     }
 
     var body: some View {
+        #if EMURPG_SDK_26
+        Button(title, action: action)
+        #else
         if #available(iOS 27.1, macOS 27.1, *) {
             VerticalBarButton(title: title, systemImage: systemImage, action: action)
         } else {
             Button(title, action: action)
         }
+        #endif
     }
 }
 
+// EMURPG_SDK_26 builds with the Xcode 26 SDK, which has no
+// `toolbarVerticalEdge` (see .github/actions/prepare-xcode-project).
+#if !EMURPG_SDK_26
 @available(iOS 27.1, macOS 27.1, *)
 private struct VerticalBarButton: View {
     let title: LocalizedStringResource
@@ -52,3 +59,4 @@ private struct VerticalBarButton: View {
         }
     }
 }
+#endif

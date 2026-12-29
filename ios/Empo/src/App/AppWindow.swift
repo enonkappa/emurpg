@@ -224,8 +224,14 @@ class AppWindow: UIWindow {
     /// top of the sensor strip. `statusBarFrame` reports a 2-point bar
     /// there, so this is the only source for the block's bottom edge.
     static var occludedRects: [CGRect] {
+        // The Xcode 26 SDK has no `reservedRegions` (see EMURPG_SDK_26 in
+        // .github/actions/prepare-xcode-project).
+        #if EMURPG_SDK_26
+        return []
+        #else
         guard #available(iOS 27.1, *), let view = hostView else { return [] }
         return view.reservedRegions(kind: .occlusion).map(\.frame)
+        #endif
     }
 
     static var currentSafeArea: EdgeInsets {

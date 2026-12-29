@@ -147,8 +147,16 @@ runs:
     - name: Create empty signing overrides
       # Signing.xcconfig is a gitignored per-machine file (see
       # Signing.xcconfig.example). CI builds unsigned, so empty works.
+      # Xcode 26 has no iOS 27 SDK. EMURPG_SDK_26 leaves out the two
+      # iOS 27.1 features (AppWindow.occludedRects, SheetBarButton), so
+      # a runner with Xcode 26 can still build the app.
       shell: bash
-      run: touch ios/Empo/Signing.xcconfig
+      run: |
+        touch ios/Empo/Signing.xcconfig
+        if [ "$(xcodebuild -version | awk '/^Xcode/ {split($2, v, "."); print v[1]}')" -lt 27 ]; then
+          echo 'SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) EMURPG_SDK_26' >> ios/Empo/Signing.xcconfig
+          echo "Building with the Xcode 26 SDK, without the iOS 27.1 features"
+        fi
 
     - name: Generate Xcode project
       shell: bash

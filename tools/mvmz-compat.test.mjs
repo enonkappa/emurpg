@@ -13,7 +13,10 @@ const source = readFileSync(new URL("../cores/mvmz/compat.js", import.meta.url),
 function load(page = {}) {
     const lines = [];
     const timers = [];
+    const events = new EventTarget();
     const window = {
+        addEventListener: events.addEventListener.bind(events),
+        dispatchEvent: events.dispatchEvent.bind(events),
         console: {
             info: (line) => lines.push(line),
             warn: (line) => lines.push(line),
@@ -125,6 +128,23 @@ test("a core that has these modules keeps its own", () => {
 test("a page without require gets neither fix", () => {
     const { lines } = load();
     assert.ok(!lines.some((line) => /path\.parse|events/.test(line)));
+});
+
+test("an AbortError rejection never reaches the game's own handler", () => {
+    const { window, lines } = load();
+    assert.ok(lines.includes("EmuRPG compat: AbortError"));
+    const seen = [];
+    window.addEventListener("unhandledrejection", (event) => seen.push(event.reason.name));
+    const reject = (name) => {
+        const event = Object.assign(new Event("unhandledrejection", { cancelable: true }), {
+            reason: Object.assign(new Error("x"), { name }),
+        });
+        window.dispatchEvent(event);
+        return event.defaultPrevented;
+    };
+    assert.equal(reject("AbortError"), true);
+    assert.equal(reject("TypeError"), false);
+    assert.deepEqual(seen, ["TypeError"]);
 });
 
 test("a second load of the file changes nothing", () => {

@@ -46,6 +46,24 @@
         window.cancelIdleCallback = (handle) => clearTimeout(handle);
     });
 
+    // WebKit rejects a media play() with AbortError when a pause() or a new
+    // src comes first, and an aborted fetch rejects the same way. Chromium
+    // hits these less often. Karryn's Prison shows "Fatal error" on any
+    // unhandled rejection, about 40 s into the game. This listener is added
+    // before any script of the game, so it runs first and stops the event
+    // for an AbortError only. The core's own logger, added earlier, still
+    // logs it.
+    fix("AbortError", () => {
+        const isAbort = (reason) => reason != null && reason.name === "AbortError";
+        const stop = (event) => {
+            if (!isAbort(event.type === "error" ? event.error : event.reason)) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+        };
+        window.addEventListener("unhandledrejection", stop, true);
+        window.addEventListener("error", stop, true);
+    });
+
     // The core's path module has no parse or format. Karryn's Prison stops
     // on "this._path.parse is not a function" in its mod manager. Every
     // require("path") returns the same object, so the functions go on it.

@@ -127,6 +127,9 @@ audit_core() {
     if [[ "$core" == MvmzCore && ! -f "$APP/Frameworks/$core.framework/cheats.js" ]]; then
         fail "$core.framework has no cheats.js, so its cheat menu cannot open"
     fi
+    if [[ "$core" == MvmzCore && ! -f "$APP/Frameworks/$core.framework/easywolf/pkg/wolf_web_bg.wasm" ]]; then
+        fail "$core.framework has no easywolf player, so WOLF games cannot start"
+    fi
     has_platform "$bin" 2 || fail "$core is not device (platform 2)"
     ! has_platform "$bin" 7 || fail "$core contains simulator objects"
 

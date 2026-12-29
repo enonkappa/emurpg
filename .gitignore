@@ -59,6 +59,11 @@ ios/Dependencies/mvmz-core.*
 ios/Dependencies/easyrpg-core/
 ios/Dependencies/easyrpg-core.*
 
+# The EasyWolf web player for WOLF games, fetched by cores/wolf/fetch.sh.
+# Version-pinned via cores/wolf/.version (tracked).
+ios/Dependencies/easywolf-web/
+ios/Dependencies/easywolf-web.*
+
 # MetalANGLE.xcframework - unreferenced by the build, kept untracked
 # in case anything ever needs it. Currently not in the working tree.
 ios/Dependencies/Frameworks/

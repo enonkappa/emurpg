@@ -1,0 +1,97 @@
+--- a/index.html
++++ b/index.html
+@@ -67,6 +67,58 @@
+ -->
+ <html lang="en">
+ <head>
++  <!-- EmuRPG: the WOLF core. The app shows this page in the web view of
++       its MV/MZ core (runtime.js of mvmz-apple-mobile), from the game folder,
++       and keeps the player in the folder emurpg-wolf of the game. -->
++  <base href="emurpg-wolf/">
++  <style>
++    /* EmuRPG draws its own controls. */
++    #touch-pad { display: none !important; }
++  </style>
++  <script>
++    (() => {
++      // The app sends its buttons as key events with key and keyCode, and
++      // EasyWolf reads code.
++      const named = { 8: "Backspace", 9: "Tab", 13: "Enter", 16: "ShiftLeft", 17: "ControlLeft", 18: "AltLeft",
++        27: "Escape", 32: "Space", 33: "PageUp", 34: "PageDown", 35: "End", 36: "Home", 37: "ArrowLeft",
++        38: "ArrowUp", 39: "ArrowRight", 40: "ArrowDown", 45: "Insert", 46: "Delete" };
++      const codeOf = (keyCode) =>
++        named[keyCode] ??
++        (keyCode >= 65 && keyCode <= 90 ? "Key" + String.fromCharCode(keyCode)
++          : keyCode >= 48 && keyCode <= 57 ? "Digit" + (keyCode - 48)
++          : keyCode >= 96 && keyCode <= 105 ? "Numpad" + (keyCode - 96)
++          : keyCode >= 112 && keyCode <= 123 ? "F" + (keyCode - 111)
++          : "");
++      const relay = (event) => {
++        if (event.code || !event.keyCode) return;
++        const code = codeOf(event.keyCode);
++        if (!code) return;
++        event.stopImmediatePropagation();
++        const copy = new KeyboardEvent(event.type, { key: event.key, code, bubbles: true, cancelable: true });
++        Object.defineProperty(copy, "keyCode", { get: () => event.keyCode });
++        Object.defineProperty(copy, "which", { get: () => event.keyCode });
++        event.target.dispatchEvent(copy);
++      };
++      addEventListener("keydown", relay, true);
++      addEventListener("keyup", relay, true);
++
++      // The app sizes the web view to the game's picture, which runtime.js
++      // reads from Graphics.width and Graphics.height as for MV and MZ.
++      // shortcut: EasyWolf has no call for the game's size, so this reads
++      // its boot line "EasyWolf: <title> (<w>x<h>, <n> fps), ...". Use a
++      // call once EasyWolf has one.
++      const log = console.log;
++      console.log = (...args) => {
++        const size = /^EasyWolf: .* \((\d+)x(\d+), \d+ fps\)/.exec(String(args[0]));
++        if (size) window.Graphics = { width: Number(size[1]), height: Number(size[2]) };
++        log.apply(console, args);
++      };
++
++      // The game ended itself: runtime.js gives window.close to the app,
++      // which then closes the game.
++      addEventListener("wolf-exit", () => window.close());
++    })();
++  </script>
+   <meta charset="utf-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+   <meta name="color-scheme" content="dark">
+@@ -2028,8 +2080,33 @@
+       attachDrop();
+       attachKeysSettings();
+       const explicit = params.has("game");
+-      const files = streamUrl === null ? await listFiles() : [];
+-      if (streamUrl !== null) {
++      // EmuRPG: the app lists the game folder, which holds this page, in
++      // emurpg-files.json. The game is read from there as a dropped folder.
++      const hostList = await fetch("emurpg-files.json", { cache: "no-store" }).catch(() => null);
++      const files = hostList?.ok || streamUrl !== null ? [] : await listFiles();
++      if (hostList?.ok) {
++        busy = true;
++        show("Opening the game…");
++        const paths = await hostList.json();
++        const game = new WebGame();
++        applyArchiveKeys(game);
++        const wanted = wantedFiles(paths).map((index) => paths[index]);
++        const payloads = new Array(wanted.length);
++        await inParallel(Array.from(wanted.keys()), PARALLEL_FETCHES, async (at) => {
++          const url = new URL(wanted[at].split("/").map(encodeURIComponent).join("/"), location.href);
++          const response = await fetch(url, { cache: "no-store" });
++          if (!response.ok) throw new Error(`${wanted[at]}: HTTP ${response.status}`);
++          payloads[at] = new Uint8Array(await response.arrayBuffer());
++        });
++        game.load_entries(wanted, payloads);
++        settleRefusal(game);
++        if (!game.has_game() && game.title() == null) throw new Error(NO_GAME);
++        const hasMidi = game.has_midi_tracks();
++        const runner = boot(game);
++        busy = false;
++        if (hasMidi) loadSoundFont(runner);
++        else runner.no_soundfont();
++      } else if (streamUrl !== null) {
+         busy = true;
+         show("Opening the game…");
+         const game = await stream_game(streamUrl, await archiveSize(streamUrl));

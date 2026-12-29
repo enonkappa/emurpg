@@ -32,8 +32,13 @@ final class GameCoresTests: XCTestCase {
         }
     }
 
+    /// The WOLF core runs its player in the web view of MvmzCore, and the
+    /// Game cores screen shows it under its own tool.
     func testEveryCoreHasItsOwnFramework() {
-        XCTAssertEqual(Set(GameCores.all.map(\.framework)).count, GameCores.all.count)
+        let own = GameCores.all.filter { !($0 is WolfCore) }
+        XCTAssertEqual(Set(own.map(\.framework)).count, own.count)
+        XCTAssertEqual(WolfCore().framework, MvmzCore().framework)
+        XCTAssertNotEqual(WolfCore().madeWith, MvmzCore().madeWith)
     }
 
     /// A zero mask makes the import skip the RGSS check, which is right
@@ -98,6 +103,50 @@ final class GameCoresTests: XCTestCase {
 
         XCTAssertEqual(GameCores.core(forGameAt: game)?.framework, "MvmzCore")
         XCTAssertNil(GameCores.core(forGameAt: data))
+    }
+
+    func testAWolfFolderAsksForTheWolfCore() throws {
+        let game = try makeDirectory("wolf")
+        let basic = game.appendingPathComponent("Data/BasicData", isDirectory: true)
+        try FileManager.default.createDirectory(at: basic, withIntermediateDirectories: true)
+        try Data().write(to: basic.appendingPathComponent("Game.dat"))
+        try Data().write(to: game.appendingPathComponent("Game.exe"))
+
+        XCTAssertTrue(GameCores.core(forGameAt: game) is WolfCore)
+        XCTAssertEqual(
+            WolfCore().defaultKeys(forGameAt: game).map(\.label), ["Enter", "Escape", "Z", "Shift"])
+    }
+
+    /// A start puts the player and its page into the game, lists the game's
+    /// own files for it, and leaves a page of the game itself alone.
+    func testAStartPutsThePlayerInTheGame() throws {
+        let game = try makeDirectory("wolf-start")
+        let basic = game.appendingPathComponent("Data/BasicData", isDirectory: true)
+        try FileManager.default.createDirectory(at: basic, withIntermediateDirectories: true)
+        try Data().write(to: basic.appendingPathComponent("Game.dat"))
+        let bundleRoot = try makeDirectory("wolf-bundle")
+        let player = bundleRoot.appendingPathComponent("easywolf", isDirectory: true)
+        try FileManager.default.createDirectory(
+            at: player.appendingPathComponent("pkg"), withIntermediateDirectories: true)
+        try Data("<!-- \(WolfCore.pageMark) -->".utf8).write(to: player.appendingPathComponent("index.html"))
+        try Data().write(to: player.appendingPathComponent("pkg/wolf_web_bg.wasm"))
+        let bundle = try XCTUnwrap(Bundle(url: bundleRoot))
+
+        for _ in 0..<2 {
+            try WolfCore.installPlayer(from: bundle, into: game)
+        }
+        let list = try Data(contentsOf: game.appendingPathComponent("emurpg-wolf/emurpg-files.json"))
+        XCTAssertEqual(try JSONDecoder().decode([String].self, from: list), ["Data/BasicData/Game.dat"])
+        XCTAssertTrue(
+            FileManager.default.fileExists(
+                atPath: game.appendingPathComponent("emurpg-wolf/pkg/wolf_web_bg.wasm").path))
+        XCTAssertTrue(GameCores.core(forGameAt: game) is WolfCore)
+
+        try Data("<html>the game's own</html>".utf8).write(to: game.appendingPathComponent("index.html"))
+        XCTAssertThrowsError(try WolfCore.installPlayer(from: bundle, into: game))
+        XCTAssertEqual(
+            try String(contentsOf: game.appendingPathComponent("index.html"), encoding: .utf8),
+            "<html>the game's own</html>")
     }
 
     func testA2000Or2003FolderAsksForTheEasyRpgCore() throws {

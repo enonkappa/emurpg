@@ -14,6 +14,7 @@ final class LicensesTests: XCTestCase {
         for core in GameCores.inThisBuild {
             let engine =
                 switch core.framework {
+                case _ where core is WolfCore: "EasyWolf"
                 case "MkxpCore": "mkxp-z-apple-mobile"
                 case "MvmzCore": "mvmz-apple-mobile"
                 case "EasyRpgCore": "EasyRPG Player"

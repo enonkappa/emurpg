@@ -11,7 +11,9 @@ the window and the user interface. The engine owns the game.
 Each engine is a game core. `MkxpCore` is a C++ fork of mkxp-z that runs RPG Maker XP, VX and
 VX Ace games in Ruby 1.8, 1.9, or 3.1. The four PSDK cores are LiteRGSS2 and LiteCGSS, each with
 one Ruby: 2.5, 3.0, 3.2, or 3.3. The version in the game's `Game.yarb` picks the core. `MvmzCore`
-runs RPG Maker MV and MZ games in a web view. Read
+runs RPG Maker MV and MZ games in a web view. The same web view runs WOLF RPG Editor games with
+the web player of [EasyWolf](https://github.com/Mysterken/EasyWolf), which `cores/wolf/fetch.sh`
+puts into `MvmzCore.framework`. Read
 [`cores.md`](https://github.com/mateo-m/empo-app/blob/main/ios/Empo/docs/cores.md) for the rules
 that keep the cores apart.
 

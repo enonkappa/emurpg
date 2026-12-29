@@ -435,6 +435,12 @@ targets:
         basedOnDependencyAnalysis: false
         script: |
           "${PROJECT_DIR}/../../cores/mvmz/fetch.sh"
+      - name: Fetch the WOLF player
+        # The EasyWolf web player that cores/wolf/.version pins. WolfCore
+        # runs it in this framework's web view. See cores/wolf/fetch.sh.
+        basedOnDependencyAnalysis: false
+        script: |
+          "${PROJECT_DIR}/../../cores/wolf/fetch.sh"
     postBuildScripts: &mvmzPostBuild
       - name: Name the MV/MZ core release
         # The Game cores screen shows EmpoCoreVersion, the release tag
@@ -448,12 +454,25 @@ targets:
           set -e
           VERSION="$(cut -d" " -f1 "${PROJECT_DIR}/../Dependencies/mvmz-core/.fetched-pin")"
           /usr/libexec/PlistBuddy -c "Set :EmpoCoreVersion $VERSION" "${TARGET_BUILD_DIR}/${INFOPLIST_PATH}"
+          WOLF="$(cut -d" " -f1 "${PROJECT_DIR}/../Dependencies/easywolf-web/.fetched-pin")"
+          /usr/libexec/PlistBuddy -c "Set :EasyWolfVersion $WOLF" "${TARGET_BUILD_DIR}/${INFOPLIST_PATH}"
       - name: Copy the MV/MZ license notices
         # The licenses screen reads them (LicenseEntry.inThisBuild).
         basedOnDependencyAnalysis: false
         script: |
           cp "${PROJECT_DIR}/../Dependencies/mvmz-core/licenses.json" \
             "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/"
+      - name: Copy the WOLF player
+        # WolfCore copies the folder into each WOLF game folder, and the
+        # licenses screen reads licenses-easywolf.json.
+        basedOnDependencyAnalysis: false
+        script: |
+          set -e
+          RESOURCES="${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}"
+          rm -rf "$RESOURCES/easywolf"
+          cp -R "${PROJECT_DIR}/../Dependencies/easywolf-web" "$RESOURCES/easywolf"
+          rm -f "$RESOURCES/easywolf/.fetched-pin"
+          mv "$RESOURCES/easywolf/licenses-easywolf.json" "$RESOURCES/"
     settings:
       base:
         PRODUCT_NAME: MvmzCore

@@ -1,0 +1,6 @@
+# The EasyWolf web player release from github.com/Mysterken/EasyWolf that
+# cores/wolf/fetch.sh downloads. SHA256SUMS.txt of the release gives the
+# sha256.
+EASYWOLF_VERSION=v0.1.0
+EASYWOLF_SHA256=2f821a7d3911eeb076e5e7ae7208dcf11066f0680e281d9cd7a21877f647ea4a
+EASYWOLF_ASSET=easywolf-web.zip

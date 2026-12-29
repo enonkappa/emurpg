@@ -10,6 +10,7 @@ Plays RPG Maker games on iPhone and iPad. Import a game, tap it, play.
 | RPG Maker XP, VX, VX Ace            | [mkxp-z](https://github.com/mateo-m/mkxp-z-apple-mobile)              |
 | RPG Maker MV, MZ                    | [the web view of iOS](https://github.com/mateo-m/mvmz-apple-mobile)   |
 | Pokémon Essentials, PSDK            | mkxp-z, [LiteRGSS2](https://github.com/mateo-m/psdk-apple-mobile)     |
+| WOLF RPG Editor                     | [EasyWolf](https://github.com/Mysterken/EasyWolf) in the web view     |
 
 The app holds no games. Use games that you own or that their authors give away.
 
@@ -31,13 +32,14 @@ With a free Apple Account, the app stops opening after 7 days. Install it again 
 1. Copy the game to the device, for example with the Files app, AirDrop, or a download in Safari. A `.zip`, `.7z`, or `.rar` file, a self-extracting `.exe`, or a folder works.
 2. In EmuRPG, tap **+** and pick it. The app finds the engine that the game needs.
 3. Tap the game. You can move and resize the buttons on the screen. Game controllers and keyboards work too.
-4. For cheats, tap **More** during a game, then **Show cheats**. RPG Maker 2000, 2003, and PSDK games have none.
+4. For cheats, tap **More** during a game, then **Show cheats**. RPG Maker 2000, 2003, PSDK, and WOLF games have none.
 
 RPG Maker 2000 and 2003 games need no RTP download. The app has the free replacement from the EasyRPG project. Some XP, VX, and VX Ace games need the RTP: add it in **Settings > RPG Maker files**.
 
 ## Limits
 
-- After a game made with XP, VX, VX Ace, or PSDK, close EmuRPG from the app switcher before you start another game. Games made with 2000, 2003, MV, and MZ do not have this limit.
+- After a game made with XP, VX, VX Ace, or PSDK, close EmuRPG from the app switcher before you start another game. Games made with 2000, 2003, MV, MZ, and WOLF do not have this limit.
+- WOLF games keep their saves in the storage of the app's web view, not in the game folder. A save backup does not include them, and EasyWolf cannot open games with the Pro protection of WOLF RPG Editor.
 - A game that calls Windows programs or its own `.dll` files can fail in part or in full.
 - Only backups to your own WebDAV server or S3 storage work. The app has no iCloud, Dropbox, or Google Drive.
 

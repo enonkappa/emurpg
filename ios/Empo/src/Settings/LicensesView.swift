@@ -71,11 +71,14 @@ struct LicenseEntry: Identifiable, Decodable, Equatable {
     /// for each name. Each core framework carries the licenses.json of
     /// its engine release.
     static func inThisBuild() -> [LicenseEntry] {
-        // The four PSDK cores carry the same file.
+        // The four PSDK cores carry the same file. MvmzCore also carries
+        // the notices of the WOLF player (cores/wolf/fetch.sh).
         let files = Set(
-            GameCores.inThisBuild.compactMap { core in
-                core.bundle?.url(forResource: "licenses", withExtension: "json").flatMap {
-                    try? Data(contentsOf: $0)
+            GameCores.inThisBuild.flatMap { core in
+                ["licenses", "licenses-easywolf"].compactMap { name in
+                    core.bundle?.url(forResource: name, withExtension: "json").flatMap {
+                        try? Data(contentsOf: $0)
+                    }
                 }
             })
         let fromCores = files.flatMap { data -> [LicenseEntry] in

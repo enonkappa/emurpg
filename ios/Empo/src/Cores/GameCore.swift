@@ -88,6 +88,8 @@ protocol GameCore {
     func infoRows(for container: GameContainer) async -> [InfoRow]
     /// The tool and its edition for one game, such as "RPG Maker VX Ace".
     func madeWith(at root: URL) -> String
+    /// The engine release that the Game cores screen and the logs name.
+    var version: String { get }
 }
 
 extension GameCore {
@@ -163,7 +165,7 @@ extension GameCore {
 
 enum GameCores {
     /// The first core that accepts a folder runs it.
-    static let all: [any GameCore] = PsdkCore.all + [MvmzCore(), EasyRpgCore(), MkxpCore()]
+    static let all: [any GameCore] = PsdkCore.all + [WolfCore(), MvmzCore(), EasyRpgCore(), MkxpCore()]
 
     static var inThisBuild: [any GameCore] { all.filter(\.isInThisBuild) }
 

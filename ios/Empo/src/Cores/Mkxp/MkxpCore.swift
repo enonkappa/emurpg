@@ -188,6 +188,11 @@ struct MkxpCore: GameCore {
                 for: container, gameSoundFont: MkxpGameSoundFont.url(in: container)),
             rtpFolders: (GameRTPRequirement.detect(at: container.gameURL)?.knownPackages ?? [])
                 .filter(RTPLibrary.isInstalled).map { RTPLibrary.folderURL($0).path },
+            // EmuRPG's own fix-ups (Resources/emurpg_rgss_fixups.rb) follow the
+            // same setting as the engine's.
+            preloadScripts: settings.postloadScriptsEnabled
+                ? Bundle.main.path(forResource: "emurpg_rgss_fixups", ofType: "rb").map { [$0] } ?? []
+                : [],
             onUnparseableOverlay: { NSLog($0) }
         )
         if let overlay {

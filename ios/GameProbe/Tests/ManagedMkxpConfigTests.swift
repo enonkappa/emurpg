@@ -498,6 +498,31 @@ final class ManagedMkxpConfigTests: XCTestCase {
         }
     }
 
+    func testOverlayStringKeepsThePreloadScriptsOfTheGameBeforeTheAppsOwn() throws {
+        for gameScripts in [#"["mine.rb"]"#, #""mine.rb""#, nil] {
+            let gameDir = tempRoot.appendingPathComponent("Game-\(UUID().uuidString)", isDirectory: true)
+            let stateDir = tempRoot.appendingPathComponent("EmpoState-\(UUID().uuidString)", isDirectory: true)
+            try FileManager.default.createDirectory(at: gameDir, withIntermediateDirectories: true)
+            try FileManager.default.createDirectory(at: stateDir, withIntermediateDirectories: true)
+            if let gameScripts {
+                try #"{ "preloadScript": \#(gameScripts) }"#
+                    .write(to: gameDir.appendingPathComponent("mkxp.json"), atomically: true, encoding: .utf8)
+            }
+
+            let json = try XCTUnwrap(
+                ManagedMkxpConfig.overlayJSONString(
+                    gameDirectory: gameDir,
+                    stateDirectory: stateDir,
+                    preloadScripts: ["/App/emurpg_rgss_fixups.rb"]
+                )
+            )
+            XCTAssertEqual(
+                try parseOverlayJSON(json)["preloadScript"] as? [String],
+                (gameScripts == nil ? [] : ["mine.rb"]) + ["/App/emurpg_rgss_fixups.rb"],
+                gameScripts ?? "no mkxp.json")
+        }
+    }
+
     func testOverlayStringAddsTheImportedRTPsToTheRTPsOfTheOverlay() throws {
         let gameDir = tempRoot.appendingPathComponent("Game", isDirectory: true)
         let stateDir = tempRoot.appendingPathComponent("EmpoState", isDirectory: true)

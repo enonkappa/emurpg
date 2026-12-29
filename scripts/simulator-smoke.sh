@@ -108,6 +108,16 @@ while IFS= read -r TITLE; do
         "Test MV" | "Test MZ") KEYS="$KEYS,22:74" ;;
     esac
     start "${TITLE// /-}" "$TITLE" "$KEYS"
+    # EmuRPG's own fixes load in every game: cores/mvmz/compat.js and
+    # Resources/emurpg_rgss_fixups.rb each log a line.
+    case "$TITLE" in
+        "Test MV" | "Test MZ") MARK="EmuRPG compat: on" ;;
+        *) MARK="[EmuRPG fix-ups] on" ;;
+    esac
+    grep -qF "$MARK" "$PICTURES/${TITLE// /-}.log" 2>/dev/null || {
+        echo "error: the log of $TITLE has no \"$MARK\"" >&2
+        FAILED=1
+    }
 done <"$TEMP/titles"
 start full-library
 exit "$FAILED"

@@ -55,7 +55,7 @@ jobs:
           [ -f /usr/include/sqlite3.h ] && exit 0
           sudo apt-get update && sudo apt-get install -y libsqlite3-dev
       - run: scripts/run-swift-tests.sh ios/GameProbe
-      - run: node --test tools/mvmz-cheats.test.mjs
+      - run: node --test tools/mvmz-cheats.test.mjs tools/mvmz-compat.test.mjs
       # Only a Mac compiles the app, and GitHub can have none free for hours.
       # This finds a syntax error without one.
       - name: Check the syntax of the app

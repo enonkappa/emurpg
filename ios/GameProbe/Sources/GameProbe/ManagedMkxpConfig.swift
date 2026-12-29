@@ -384,12 +384,14 @@ public enum ManagedMkxpConfig {
     /// or nil when there is nothing to send (no overlay keys, and no
     /// host normalization patches apply). `midiSoundFont` replaces the
     /// sound font of the game, and an empty path loads the engine's built-in set.
+    /// `preloadScripts` run after the engine's own preloads and the game's.
     public static func overlayJSONString(
         gameDirectory: URL,
         stateDirectory: URL,
         overrides: MkxpEngineValues = MkxpEngineValues(),
         midiSoundFont: String? = nil,
         rtpFolders: [String] = [],
+        preloadScripts: [String] = [],
         onUnparseableOverlay: ((String) -> Void)? = nil
     ) -> String? {
         let overlayURL = overlayConfigURL(in: stateDirectory)
@@ -442,10 +444,15 @@ public enum ManagedMkxpConfig {
 
         // The engine replaces a whole top-level key, so the RTPs of the
         // overlay, or else of the game's own mkxp.json, must stay in the
-        // list. The engine also reads one RTP given as a string.
+        // list. The engine also reads one RTP given as a string. The same
+        // goes for the preload scripts.
+        let listed = { (value: Any?) in (value as? [String]) ?? (value as? String).map { [$0] } }
         if !rtpFolders.isEmpty {
-            let listed = { (value: Any?) in (value as? [String]) ?? (value as? String).map { [$0] } }
             overlay["RTP"] = (listed(overlay["RTP"]) ?? listed(base?["RTP"]) ?? []) + rtpFolders
+        }
+        if !preloadScripts.isEmpty {
+            overlay["preloadScript"] =
+                (listed(overlay["preloadScript"]) ?? listed(base?["preloadScript"]) ?? []) + preloadScripts
         }
 
         guard !overlay.isEmpty || !patches.isEmpty else {

@@ -285,6 +285,62 @@ static void takeSnapshot(void *userdata) {
                           }];
 }
 
+// compat.js of this framework holds EmuRPG's own fixes for the games, and
+// must run at document start of every load. The core removes the scripts
+// of the page before it loads the page again (setRuntime in mvmz_core.m),
+// so the script goes back in each time a load starts.
+static WKUserScript *gCompatScript;
+static WKWebView *gObservedWebView;
+
+static void addCompatScript(void) {
+    WKUserContentController *controller = gWebView.configuration.userContentController;
+    if (gCompatScript && ![controller.userScripts containsObject:gCompatScript]) {
+        [controller addUserScript:gCompatScript];
+    }
+}
+
+__attribute__((visibility("hidden")))
+@interface MvmzCompatLoads : NSObject
+@end
+
+@implementation MvmzCompatLoads
+- (void)observeValueForKeyPath:(NSString *)keyPath
+                      ofObject:(id)object
+                        change:(NSDictionary<NSKeyValueChangeKey, id> *)change
+                       context:(void *)context {
+    if (gWebView.loading) {
+        addCompatScript();
+    }
+}
+@end
+
+static MvmzCompatLoads *gCompatLoads;
+
+static void startCompatScript(void) {
+    if (!gCompatScript) {
+        NSString *path = [[NSBundle bundleForClass:MvmzHostView.class] pathForResource:@"compat" ofType:@"js"];
+        NSString *source = path ? [NSString stringWithContentsOfFile:path encoding:NSUTF8StringEncoding error:nil]
+                                : nil;
+        if (!source) {
+            logLine(@"the compatibility fixes are not in this build");
+            return;
+        }
+        gCompatScript = [[WKUserScript alloc] initWithSource:source
+                                               injectionTime:WKUserScriptInjectionTimeAtDocumentStart
+                                            forMainFrameOnly:YES];
+        gCompatLoads = [[MvmzCompatLoads alloc] init];
+    }
+    // The core started the first load, which commits later on this thread.
+    addCompatScript();
+    [gWebView addObserver:gCompatLoads forKeyPath:@"loading" options:0 context:NULL];
+    gObservedWebView = gWebView;
+}
+
+static void stopCompatScript(void) {
+    [gObservedWebView removeObserver:gCompatLoads forKeyPath:@"loading"];
+    gObservedWebView = nil;
+}
+
 // Makes the window, starts the game in the core's web view, then
 // returns. The launcher keeps the main thread in its run loop, and
 // WebKit needs it there. On macOS the launcher puts the view of
@@ -324,6 +380,9 @@ int gamecore_run_app(int argc, char **argv) {
     // The launcher passes Games/<name>/Game, and <name> is the game's identity.
     NSString *gameId = root.stringByDeletingLastPathComponent.lastPathComponent;
     gWebView = (__bridge WKWebView *)mvmz_start(root.UTF8String, gameId.UTF8String);
+    if (gWebView) {
+        startCompatScript();
+    }
 #if DEBUG
     gWebView.inspectable = YES;
 #endif
@@ -341,6 +400,7 @@ int gamecore_run_app(int argc, char **argv) {
 }
 
 void gamecore_killSession(void) {
+    stopCompatScript();
     mvmz_stop();
     gWebView = nil;
 #if TARGET_OS_OSX

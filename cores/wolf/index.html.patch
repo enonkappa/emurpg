@@ -81,7 +81,7 @@
          if (!bytes) continue;
          console.info(`EasyWolf: default SoundFont ${mirror} fetched`);
          await cacheSoundFont(bytes);
-@@ -1730,6 +1785,49 @@
+@@ -1730,6 +1785,70 @@
        if (failure) throw failure.error;
      }
  
@@ -92,20 +92,39 @@
 +        or removed later is written or removed in the folder as well. */
 +    async function keepSavesInFolder(paths, title) {
 +      const prefix = `easywolf:${title}:save:`;
++      const inSaveFolder = (path) => /^save\//i.test(path);
++      // The path of a save of this game in the Save folder, or null.
++      const savePath = (key) => {
++        const path = String(key).startsWith(prefix) ? String(key).slice(prefix.length) : null;
++        return path !== null && inSaveFolder(path) ? path : null;
++      };
 +      const urlOf = (path) => new URL(path.split("/").map(encodeURIComponent).join("/"), location.href);
 +      // Synchronous, as runtime.js writes MV and MZ saves: the file is
 +      // written before the game goes on, even if the app closes it next.
++      // A failure only warns: the save still reaches localStorage.
 +      const send = (method, path, body) => {
-+        const xhr = new XMLHttpRequest();
-+        xhr.open(method, urlOf(path), false);
-+        xhr.send(body);
-+        if (xhr.status >= 300) console.warn(`EmuRPG: ${method} ${path}: HTTP ${xhr.status}`);
++        try {
++          const xhr = new XMLHttpRequest();
++          xhr.open(method, urlOf(path), false);
++          xhr.send(body);
++          if (xhr.status >= 300) console.warn(`EmuRPG: ${method} ${path}: HTTP ${xhr.status}`);
++        } catch (error) {
++          console.warn(`EmuRPG: ${method} ${path}: ${error}`);
++        }
 +      };
 +      const { setItem, removeItem } = Storage.prototype;
-+      for (const path of paths.filter((path) => /^save\//i.test(path))) {
++      const saves = [];
++      for (const path of paths.filter(inSaveFolder)) {
 +        const response = await fetch(urlOf(path), { cache: "no-store" });
-+        if (!response.ok) continue;
-+        const bytes = new Uint8Array(await response.arrayBuffer());
++        if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
++        saves.push([path, new Uint8Array(await response.arrayBuffer())]);
++      }
++      // The folder decides which saves there are: one removed or restored
++      // there, or a copy of this game with other saves, shows here too.
++      for (const key of Object.keys(localStorage)) {
++        if (savePath(key) !== null) removeItem.call(localStorage, key);
++      }
++      for (const [path, bytes] of saves) {
 +        const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 +        try {
 +          setItem.call(localStorage, prefix + path, hex);
@@ -114,16 +133,18 @@
 +        }
 +      }
 +      Storage.prototype.setItem = function (key, value) {
-+        if (this === localStorage && String(key).startsWith(prefix)) {
++        const path = this === localStorage ? savePath(key) : null;
++        if (path !== null) {
 +          const text = String(value);
 +          const bytes = new Uint8Array(text.length >> 1);
 +          for (let at = 0; at < bytes.length; at++) bytes[at] = parseInt(text.substr(at * 2, 2), 16);
-+          send("PUT", String(key).slice(prefix.length), bytes);
++          send("PUT", path, bytes);
 +        }
 +        return setItem.call(this, key, value);
 +      };
 +      Storage.prototype.removeItem = function (key) {
-+        if (this === localStorage && String(key).startsWith(prefix)) send("DELETE", String(key).slice(prefix.length));
++        const path = this === localStorage ? savePath(key) : null;
++        if (path !== null) send("DELETE", path);
 +        return removeItem.call(this, key);
 +      };
 +    }
@@ -131,7 +152,7 @@
      /** The indices into `paths` of the files of a dropped game to read; only
          what the game uses is, as a folder or archive may hold much besides. */
      function wantedFiles(paths) {
-@@ -2028,8 +2126,37 @@
+@@ -2028,8 +2147,37 @@
        attachDrop();
        attachKeysSettings();
        const explicit = params.has("game");

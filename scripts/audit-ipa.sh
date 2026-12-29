@@ -130,6 +130,9 @@ audit_core() {
     if [[ "$core" == MvmzCore && ! -f "$APP/Frameworks/$core.framework/easywolf/pkg/wolf_web_bg.wasm" ]]; then
         fail "$core.framework has no easywolf player, so WOLF games cannot start"
     fi
+    if [[ "$core" == MvmzCore && ! -f "$APP/Frameworks/$core.framework/easywolf/fonts/NotoSansJP-Regular.otf" ]]; then
+        fail "$core.framework has no font for the easywolf player, so WOLF games show no text"
+    fi
     has_platform "$bin" 2 || fail "$core is not device (platform 2)"
     ! has_platform "$bin" 7 || fail "$core contains simulator objects"
 

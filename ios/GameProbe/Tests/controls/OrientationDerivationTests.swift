@@ -437,6 +437,13 @@ final class OrientationDerivationTests: XCTestCase {
             TouchSectionCompletion.withoutUneditedSide(
                 TouchSection(portrait: stock.portrait, landscape: edited), stock: stock),
             TouchSection(landscape: edited))
+
+        var reread = stock.portrait
+        reread?.dpad?.x = (stock.portrait?.dpad?.x ?? 0).nextUp
+        XCTAssertEqual(
+            TouchSectionCompletion.withoutUneditedSide(
+                TouchSection(portrait: reread, landscape: edited), stock: stock),
+            TouchSection(landscape: edited), "The last digit of a number is not an edit.")
     }
 
     func testADerivedSideIsLeftOutUntilTheUserEditsIt() {

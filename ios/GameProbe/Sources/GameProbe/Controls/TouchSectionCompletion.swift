@@ -35,16 +35,22 @@ public enum TouchSectionCompletion {
         stock: TouchSection,
         filledIn: TouchSection = TouchSection()
     ) -> TouchSection {
-        if let filled = filledIn.portrait, section.portrait == filled {
-            return section.landscape == stock.landscape
+        // The form in the file, because a number can come back from the
+        // file with another last digit.
+        func same(_ first: TouchLayout?, _ second: TouchLayout?) -> Bool {
+            ControlsManifestSerializer.serialize(TouchSection(portrait: first))
+                == ControlsManifestSerializer.serialize(TouchSection(portrait: second))
+        }
+        if let filled = filledIn.portrait, same(section.portrait, filled) {
+            return same(section.landscape, stock.landscape)
                 ? stock : TouchSection(landscape: section.landscape)
         }
-        if let filled = filledIn.landscape, section.landscape == filled {
-            return section.portrait == stock.portrait
+        if let filled = filledIn.landscape, same(section.landscape, filled) {
+            return same(section.portrait, stock.portrait)
                 ? stock : TouchSection(portrait: section.portrait)
         }
         guard section.portrait != nil, section.landscape != nil else { return section }
-        switch (section.portrait == stock.portrait, section.landscape == stock.landscape) {
+        switch (same(section.portrait, stock.portrait), same(section.landscape, stock.landscape)) {
         case (true, false): return TouchSection(landscape: section.landscape)
         case (false, true): return TouchSection(portrait: section.portrait)
         default: return section

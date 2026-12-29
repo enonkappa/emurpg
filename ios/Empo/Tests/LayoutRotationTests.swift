@@ -44,7 +44,14 @@ final class LayoutRotationTests: XCTestCase {
     }
 
     private var placed: [Placed] {
-        layout.buttons.map { Placed(label: $0.label, center: $0.relativeCenter, size: $0.size) }
+        // The file has six decimals.
+        func rounded(_ value: CGFloat) -> CGFloat { (value * 1_000_000).rounded() / 1_000_000 }
+        return layout.buttons.map {
+            Placed(
+                label: $0.label,
+                center: CGPoint(x: rounded($0.relativeCenter.x), y: rounded($0.relativeCenter.y)),
+                size: $0.size)
+        }
     }
 
     /// The buttons at `orientation`, back in the orientation of before.

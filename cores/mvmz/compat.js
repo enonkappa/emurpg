@@ -49,14 +49,15 @@
     // WebKit rejects a media play() with AbortError when a pause() or a new
     // src comes first, and an aborted fetch rejects the same way. Chromium
     // hits these less often. Karryn's Prison shows "Fatal error" on any
-    // unhandled rejection, about 40 s into the game. This listener is added
-    // before any script of the game, so it runs first and stops the event
-    // for an AbortError only. The core's own logger, added earlier, still
-    // logs it.
+    // unhandled rejection, about 40 s into the game. This capture listener
+    // runs before the other listeners of the window, the core's logger too,
+    // and stops the event for an AbortError only, so it logs the error.
     fix("AbortError", () => {
         const isAbort = (reason) => reason != null && reason.name === "AbortError";
         const stop = (event) => {
-            if (!isAbort(event.type === "error" ? event.error : event.reason)) return;
+            const reason = event.type === "error" ? event.error : event.reason;
+            if (!isAbort(reason)) return;
+            console.warn(`EmuRPG compat: ignored ${event.type}: ${reason}`);
             event.preventDefault();
             event.stopImmediatePropagation();
         };

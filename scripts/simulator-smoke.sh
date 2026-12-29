@@ -60,6 +60,15 @@ start() {
         xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE_ID" \
         -whatsNewSeenVersion 999 -disclaimerAcknowledgedVersion 999 -debugLogs YES |
         awk '{print $NF}')"
+    # The app can need half a minute to start on a busy machine, and the
+    # keys count from the start of the game.
+    if [ -n "${2:-}" ]; then
+        until compgen -G "$DATA/Documents/Games/$2/Logs/2*.log" >/dev/null ||
+            [ "$SECONDS" -ge $((begin + 90)) ] || ! kill -0 "$pid" 2>/dev/null; do
+            sleep 1
+        done
+        begin=$SECONDS
+    fi
     for second in 8 14 24; do
         while [ "$SECONDS" -lt $((begin + second)) ]; do sleep 1; done
         picture "$PICTURES/$1-$second.png"

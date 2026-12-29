@@ -45,4 +45,122 @@
         };
         window.cancelIdleCallback = (handle) => clearTimeout(handle);
     });
+
+    // The core's path module has no parse or format. Karryn's Prison stops
+    // on "this._path.parse is not a function" in its mod manager. Every
+    // require("path") returns the same object, so the functions go on it.
+    fix("path.parse", () => {
+        const path = typeof window.require === "function" ? window.require("path") : null;
+        if (!path || typeof path.parse === "function") return false;
+        path.parse = (value) => {
+            const p = String(value);
+            const base = path.basename(p);
+            const ext = path.extname(p);
+            const dir = path.dirname(p);
+            return {
+                root: p.startsWith("/") ? "/" : "",
+                // Node gives "" for a name without a folder, but "." for
+                // "./name". The core's dirname gives "." for "/" too.
+                dir: dir !== "." || p.startsWith("./") ? dir : p.startsWith("/") ? "/" : "",
+                base,
+                ext,
+                name: ext ? base.slice(0, -ext.length) : base,
+            };
+        };
+        path.format = (parts) => {
+            const dir = parts.dir || parts.root || "";
+            const base = parts.base || (parts.name || "") + (parts.ext || "");
+            if (!dir) return base;
+            return dir === parts.root ? dir + base : `${dir}/${base}`;
+        };
+    });
+
+    // The core has no events module. Node exports the class itself, with
+    // itself as .EventEmitter. Only the page's require has it: a CommonJS
+    // file of the game asks the core's own require, which this cannot reach.
+    fix("events", () => {
+        const original = window.require;
+        if (typeof original !== "function") return false;
+        try {
+            original("events");
+            return false;
+        } catch {
+            // The core has no events module.
+        }
+        class EventEmitter {
+            constructor() {
+                this._events = Object.create(null);
+                this._maxListeners = 10;
+            }
+            _list(name) {
+                if (!this._events) this._events = Object.create(null);
+                return this._events[name] || (this._events[name] = []);
+            }
+            on(name, listener) {
+                this._list(name).push(listener);
+                return this;
+            }
+            addListener(name, listener) {
+                return this.on(name, listener);
+            }
+            prependListener(name, listener) {
+                this._list(name).unshift(listener);
+                return this;
+            }
+            once(name, listener) {
+                const once = (...args) => {
+                    this.off(name, once);
+                    listener.apply(this, args);
+                };
+                once.listener = listener;
+                return this.on(name, once);
+            }
+            off(name, listener) {
+                const list = this._list(name);
+                const i = list.findIndex((l) => l === listener || l.listener === listener);
+                if (i >= 0) list.splice(i, 1);
+                return this;
+            }
+            removeListener(name, listener) {
+                return this.off(name, listener);
+            }
+            removeAllListeners(name) {
+                if (name === undefined) this._events = Object.create(null);
+                else if (this._events) delete this._events[name];
+                return this;
+            }
+            emit(name, ...args) {
+                const list = this._list(name).slice();
+                if (name === "error" && !list.length) {
+                    throw args[0] instanceof Error ? args[0] : new Error(`Unhandled error: ${args[0]}`);
+                }
+                for (const listener of list) listener.apply(this, args);
+                return list.length > 0;
+            }
+            listeners(name) {
+                return this._list(name).map((l) => l.listener || l);
+            }
+            listenerCount(name) {
+                return this._list(name).length;
+            }
+            eventNames() {
+                return Object.keys(this._events || {}).filter((name) => this._events[name].length);
+            }
+            setMaxListeners(n) {
+                this._maxListeners = n;
+                return this;
+            }
+            getMaxListeners() {
+                return this._maxListeners;
+            }
+        }
+        EventEmitter.EventEmitter = EventEmitter;
+        EventEmitter.default = EventEmitter;
+        const added = { events: EventEmitter };
+        const require = (name) => {
+            const key = String(name).replace(/^node:/, "");
+            return Object.prototype.hasOwnProperty.call(added, key) ? added[key] : original(name);
+        };
+        window.require = Object.assign(require, original);
+    });
 })();

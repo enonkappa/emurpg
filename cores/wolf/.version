@@ -4,3 +4,10 @@
 EASYWOLF_VERSION=v0.1.0
 EASYWOLF_SHA256=2f821a7d3911eeb076e5e7ae7208dcf11066f0680e281d9cd7a21877f647ea4a
 EASYWOLF_ASSET=easywolf-web.zip
+
+# The font of the page, Noto Sans JP (OFL-1.1), and its license, from this
+# commit of github.com/notofonts/noto-cjk. EasyWolf fetches the same font
+# from a CDN at each start; the copy in the player needs no network.
+NOTO_CJK_COMMIT=f8d157532fbfaeda587e826d4cd5b21a49186f7c
+NOTO_FONT_SHA256=dff723ba59d57d136764a04b9b2d03205544f7cd785a711442d6d2d085ac5073
+NOTO_LICENSE_SHA256=6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2

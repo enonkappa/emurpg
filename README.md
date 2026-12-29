@@ -39,7 +39,7 @@ RPG Maker 2000 and 2003 games need no RTP download. The app has the free replace
 ## Limits
 
 - After a game made with XP, VX, VX Ace, or PSDK, close EmuRPG from the app switcher before you start another game. Games made with 2000, 2003, MV, MZ, and WOLF do not have this limit.
-- WOLF games keep their saves in the storage of the app's web view, not in the game folder. A save backup does not include them, and EasyWolf cannot open games with the Pro protection of WOLF RPG Editor.
+- WOLF support is new. EasyWolf cannot open games with the Pro protection of WOLF RPG Editor, reads the whole game into memory at the start, and ignores the fast-forward button. WOLF saves go to the game's `Save` folder.
 - A game that calls Windows programs or its own `.dll` files can fail in part or in full.
 - Only backups to your own WebDAV server or S3 storage work. The app has no iCloud, Dropbox, or Google Drive.
 

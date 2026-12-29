@@ -80,7 +80,10 @@ struct WolfCore: GameCore {
             throw CocoaError(.fileNoSuchFile)
         }
         let page = root.appendingPathComponent("index.html")
-        if let existing = try? String(contentsOf: page, encoding: .utf8), !existing.contains(pageMark) {
+        // Bytes, so that a page in another encoding counts as the game's.
+        if fm.fileExists(atPath: page.path),
+            (try? Data(contentsOf: page))?.range(of: Data(pageMark.utf8)) == nil
+        {
             throw CocoaError(.fileWriteFileExists, userInfo: [NSFilePathErrorKey: page.path])
         }
 

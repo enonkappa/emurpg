@@ -59,7 +59,79 @@
    <meta charset="utf-8">
    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
    <meta name="color-scheme" content="dark">
-@@ -2028,8 +2080,33 @@
+@@ -994,8 +1046,10 @@
+     /** The font fetched for games with no font of their own: Noto Sans JP
+         Regular, a Latin and Japanese OpenType font, pinned to a commit of
+         the Noto CJK repository; empty for none. */
++    // EmuRPG: cores/wolf/fetch.sh puts this font next to the page, so a
++    // game starts with no request to the network.
+     const fontUrl = params.get("font")
+-      ?? "https://cdn.jsdelivr.net/gh/notofonts/noto-cjk@f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/SubsetOTF/JP/NotoSansJP-Regular.otf";
++      ?? new URL("fonts/NotoSansJP-Regular.otf", document.baseURI).href;
+     /** Touches nearer the D-pad's center than this share of its width
+         press no direction. */
+     const DPAD_DEAD_ZONE = 0.12;
+@@ -1203,7 +1257,8 @@
+         return kept;
+       }
+       for (const mirror of DEFAULT_SOUNDFONT_URLS) {
+-        const bytes = await fetchSoundFont(new URL(mirror, location.href));
++        // EmuRPG: the page's <base> is the folder of the player.
++        const bytes = await fetchSoundFont(new URL(mirror, document.baseURI));
+         if (!bytes) continue;
+         console.info(`EasyWolf: default SoundFont ${mirror} fetched`);
+         await cacheSoundFont(bytes);
+@@ -1730,6 +1785,49 @@
+       if (failure) throw failure.error;
+     }
+ 
++    /** EmuRPG: EasyWolf keeps saves only in localStorage, as hex under
++        "easywolf:<title>:save:<path>". The app's backups do not see it, and
++        it can fill up. So the game folder keeps them too: the files of its
++        Save folder go to localStorage at the start, and every save written
++        or removed later is written or removed in the folder as well. */
++    async function keepSavesInFolder(paths, title) {
++      const prefix = `easywolf:${title}:save:`;
++      const urlOf = (path) => new URL(path.split("/").map(encodeURIComponent).join("/"), location.href);
++      // Synchronous, as runtime.js writes MV and MZ saves: the file is
++      // written before the game goes on, even if the app closes it next.
++      const send = (method, path, body) => {
++        const xhr = new XMLHttpRequest();
++        xhr.open(method, urlOf(path), false);
++        xhr.send(body);
++        if (xhr.status >= 300) console.warn(`EmuRPG: ${method} ${path}: HTTP ${xhr.status}`);
++      };
++      const { setItem, removeItem } = Storage.prototype;
++      for (const path of paths.filter((path) => /^save\//i.test(path))) {
++        const response = await fetch(urlOf(path), { cache: "no-store" });
++        if (!response.ok) continue;
++        const bytes = new Uint8Array(await response.arrayBuffer());
++        const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
++        try {
++          setItem.call(localStorage, prefix + path, hex);
++        } catch (error) {
++          console.warn(`EmuRPG: ${path} not given to EasyWolf: ${error}`);
++        }
++      }
++      Storage.prototype.setItem = function (key, value) {
++        if (this === localStorage && String(key).startsWith(prefix)) {
++          const text = String(value);
++          const bytes = new Uint8Array(text.length >> 1);
++          for (let at = 0; at < bytes.length; at++) bytes[at] = parseInt(text.substr(at * 2, 2), 16);
++          send("PUT", String(key).slice(prefix.length), bytes);
++        }
++        return setItem.call(this, key, value);
++      };
++      Storage.prototype.removeItem = function (key) {
++        if (this === localStorage && String(key).startsWith(prefix)) send("DELETE", String(key).slice(prefix.length));
++        return removeItem.call(this, key);
++      };
++    }
++
+     /** The indices into `paths` of the files of a dropped game to read; only
+         what the game uses is, as a folder or archive may hold much besides. */
+     function wantedFiles(paths) {
+@@ -2028,8 +2126,37 @@
        attachDrop();
        attachKeysSettings();
        const explicit = params.has("game");
@@ -83,9 +155,13 @@
 +          if (!response.ok) throw new Error(`${wanted[at]}: HTTP ${response.status}`);
 +          payloads[at] = new Uint8Array(await response.arrayBuffer());
 +        });
++        // The whole game is in memory now: the app's log shows how much.
++        const bytes = payloads.reduce((sum, payload) => sum + payload.length, 0);
++        console.info(`EmuRPG: ${wanted.length} of ${paths.length} files read, ${bytes} bytes`);
 +        game.load_entries(wanted, payloads);
 +        settleRefusal(game);
 +        if (!game.has_game() && game.title() == null) throw new Error(NO_GAME);
++        await keepSavesInFolder(paths, game.title());
 +        const hasMidi = game.has_midi_tracks();
 +        const runner = boot(game);
 +        busy = false;

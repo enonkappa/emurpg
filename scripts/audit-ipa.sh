@@ -127,6 +127,9 @@ audit_core() {
     if [[ "$core" == MvmzCore && ! -f "$APP/Frameworks/$core.framework/cheats.js" ]]; then
         fail "$core.framework has no cheats.js, so its cheat menu cannot open"
     fi
+    if [[ "$core" == MkxpCore && ! -f "$APP/emurpg_rgss_fixups.rb" ]]; then
+        fail "the app has no emurpg_rgss_fixups.rb, so XP, VX and VX Ace games run without EmuRPG's fixes"
+    fi
     if [[ "$core" == MvmzCore && ! -f "$APP/Frameworks/$core.framework/compat.js" ]]; then
         fail "$core.framework has no compat.js, so MV and MZ games run without EmuRPG's fixes"
     fi

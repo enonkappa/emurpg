@@ -289,6 +289,9 @@ static void takeSnapshot(void *userdata) {
 // must run at document start of every load. The core removes the scripts
 // of the page before it loads the page again (setRuntime in mvmz_core.m),
 // so the script goes back in each time a load starts.
+// shortcut: a reload that starts while `loading` is still YES sends no
+// change, and that load runs without the fixes. Watch the navigations
+// instead if a log shows one.
 static WKUserScript *gCompatScript;
 static WKWebView *gObservedWebView;
 

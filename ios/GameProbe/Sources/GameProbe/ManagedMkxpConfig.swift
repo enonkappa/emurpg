@@ -450,7 +450,9 @@ public enum ManagedMkxpConfig {
         if !rtpFolders.isEmpty {
             overlay["RTP"] = (listed(overlay["RTP"]) ?? listed(base?["RTP"]) ?? []) + rtpFolders
         }
-        if !preloadScripts.isEmpty {
+        // A game's mkxp.json that only the engine can parse may list its
+        // own preloads, which the key would replace: the app's then stay out.
+        if !preloadScripts.isEmpty, base != nil || !baseExists {
             overlay["preloadScript"] =
                 (listed(overlay["preloadScript"]) ?? listed(base?["preloadScript"]) ?? []) + preloadScripts
         }

@@ -450,9 +450,11 @@ final class OrientationDerivationTests: XCTestCase {
             let pairs =
                 [(derived.dpad!.x, derived.dpad!.y, expected.dpad!.x, expected.dpad!.y)]
                 + zip(derived.buttons!, expected.buttons!).map { ($0.x, $0.y, $1.x, $1.y) }
+            // To portrait, the gaps never grow, so the layout comes back
+            // exactly. To landscape, the space above the rows shrinks.
             for (x, y, expectedX, expectedY) in pairs {
-                XCTAssertEqual(x * width, expectedX * width, accuracy: 4)
-                XCTAssertEqual(y * height, expectedY * height, accuracy: 40)
+                XCTAssertEqual(x * width, expectedX * width, accuracy: 1)
+                XCTAssertEqual(y * height, expectedY * height, accuracy: sourceIsLandscape ? 1 : 16)
             }
         }
     }

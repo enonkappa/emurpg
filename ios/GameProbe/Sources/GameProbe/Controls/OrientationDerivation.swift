@@ -113,11 +113,11 @@ public enum OrientationDerivation {
     /// The target center Y of each control, in points. Controls whose
     /// spans overlap in Y form a row, and a row moves as one, so the
     /// controls in it keep their offsets. Only the empty space above,
-    /// between and below the rows grows or shrinks, in proportion, to
-    /// fill the target zone. Thus a layout at the bottom of a tall
-    /// portrait zone stays at the bottom of the short landscape zone,
-    /// under the thumbs, and the order of the rows never changes.
-    /// Rows that do not fit sit on the bottom of the zone.
+    /// between and below the rows shrinks, in proportion, when the target
+    /// zone is shorter. It never grows: in a taller zone the rows keep
+    /// their distance from the bottom. Thus a layout at the bottom stays
+    /// at the bottom, under the thumbs, and the order of the rows never
+    /// changes. Rows that do not fit sit on the bottom of the zone.
     static func mapRows(
         _ controls: [(y: Double, size: Double)],
         metrics: TouchZoneMetrics,
@@ -155,8 +155,8 @@ public enum OrientationDerivation {
         let sourceFree = sourceBottom - sourceTop - occupied
         let targetFree = targetBottom - targetTop - occupied
         let fits = targetFree >= 0 && sourceFree > 0
-        let scale = fits ? targetFree / sourceFree : 0
-        var cursor = fits ? targetTop : targetBottom - occupied
+        let scale = fits ? min(1, targetFree / sourceFree) : 0
+        var cursor = targetBottom - occupied - scale * sourceFree
         var previousBottom = sourceTop
         var result = ys
         for row in rows {

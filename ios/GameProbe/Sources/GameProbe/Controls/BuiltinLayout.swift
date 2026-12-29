@@ -14,20 +14,44 @@ public enum BuiltinLayout {
         }
     }
 
-    public static func dpad(isLandscape: Bool) -> DPadSpec {
-        DPadSpec(
-            x: isLandscape ? 0.10 : 0.13,
-            y: isLandscape ? 0.65 : 0.72,
-            size: ControlLimits.defaultDPadSize,
+    /// Like PPSSPP, Lemuroid and the Dolphin and Azahar overlays, the
+    /// stock layout starts from the bottom corners of the touch zone in
+    /// points: the d-pad at the bottom left, the grid of keys at the
+    /// bottom right, where the thumbs rest. Then the points become
+    /// fractions of the screen.
+    static let sideMargin: Double = 20
+    static let bottomMargin: Double = 20
+    static let columnStep: Double = 70
+    static let rowStep: Double = 66
+
+    public static func dpad(isLandscape: Bool, metrics: TouchZoneMetrics = .reference) -> DPadSpec {
+        let size = ControlLimits.defaultDPadSize
+        let x = metrics.leadingInset(isLandscape: isLandscape) + sideMargin + size / 2
+        let y = baseline(isLandscape: isLandscape, metrics: metrics) - size / 2
+        return DPadSpec(
+            x: x / metrics.width(isLandscape: isLandscape),
+            y: y / metrics.height(isLandscape: isLandscape),
+            size: size,
             opacity: 1)
     }
 
-    /// A sideways screen is shorter and wider, so its grid sits higher
-    /// and further apart.
-    public static func buttonCenters(isLandscape: Bool) -> [(x: Double, y: Double)] {
-        isLandscape
-            ? [(0.80, 0.59), (0.88, 0.59), (0.80, 0.75), (0.88, 0.75)]
-            : [(0.70, 0.67), (0.88, 0.67), (0.70, 0.76), (0.88, 0.76)]
+    /// Top left, top right, bottom left, bottom right.
+    public static func buttonCenters(
+        isLandscape: Bool, metrics: TouchZoneMetrics = .reference
+    ) -> [(x: Double, y: Double)] {
+        let width = metrics.width(isLandscape: isLandscape)
+        let height = metrics.height(isLandscape: isLandscape)
+        let half = ControlLimits.defaultButtonSize / 2
+        let right = width - metrics.trailingInset(isLandscape: isLandscape) - sideMargin - half
+        let bottom = baseline(isLandscape: isLandscape, metrics: metrics) - half
+        return [(right - columnStep, bottom - rowStep), (right, bottom - rowStep), (right - columnStep, bottom), (right, bottom)]
+            .map { ($0.0 / width, $0.1 / height) }
+    }
+
+    /// The lowest edge of the stock controls.
+    private static func baseline(isLandscape: Bool, metrics: TouchZoneMetrics) -> Double {
+        metrics.height(isLandscape: isLandscape) - metrics.bottomInset(isLandscape: isLandscape)
+            - bottomMargin
     }
 
     public static func layout(keys: [Key], isLandscape: Bool) -> TouchLayout {

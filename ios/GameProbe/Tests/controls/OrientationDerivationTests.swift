@@ -420,6 +420,84 @@ final class OrientationDerivationTests: XCTestCase {
         }
     }
 
+    // MARK: - Thumb placement
+
+    func testTheStockLayoutSitsOnTheBottomCornersOfTheZone() {
+        for isLandscape in [false, true] {
+            let stock = stockSection(keys: 4)
+            let layout = (isLandscape ? stock.landscape : stock.portrait)!
+            let zoneBottom = metrics.height(isLandscape: isLandscape) - metrics.bottomInset(isLandscape: isLandscape)
+            XCTAssertEqual(
+                lowestEdge(layout, isLandscape: isLandscape), zoneBottom - BuiltinLayout.bottomMargin,
+                accuracy: 1e-6, "landscape: \(isLandscape)")
+            assertWithinZone(layout: layout, isLandscape: isLandscape)
+            assertNoOverlaps(layout: layout, isLandscape: isLandscape)
+        }
+    }
+
+    /// The old rule kept the distance from the bottom in points, so the
+    /// stock portrait layout, about 130 points up in its tall zone, went
+    /// near the toolbar in landscape.
+    func testTheStockLayoutRotatesToNearTheStockLayoutOfTheOtherSide() {
+        let stock = stockSection(keys: 4)
+        for sourceIsLandscape in [false, true] {
+            let source = (sourceIsLandscape ? stock.landscape : stock.portrait)!
+            let expected = (sourceIsLandscape ? stock.portrait : stock.landscape)!
+            let derived = OrientationDerivation.derive(
+                from: source, sourceIsLandscape: sourceIsLandscape, metrics: metrics, defaultDpad: nil)
+            let height = metrics.height(isLandscape: !sourceIsLandscape)
+            let width = metrics.width(isLandscape: !sourceIsLandscape)
+            let pairs =
+                [(derived.dpad!.x, derived.dpad!.y, expected.dpad!.x, expected.dpad!.y)]
+                + zip(derived.buttons!, expected.buttons!).map { ($0.x, $0.y, $1.x, $1.y) }
+            for (x, y, expectedX, expectedY) in pairs {
+                XCTAssertEqual(x * width, expectedX * width, accuracy: 4)
+                XCTAssertEqual(y * height, expectedY * height, accuracy: 40)
+            }
+        }
+    }
+
+    func testALayoutAtTheBottomStaysAtTheBottom() {
+        let portrait = TouchLayout(
+            dpad: DPadSpec(x: 0.2, y: 0.85, size: 140),
+            buttons: [ButtonSpec(label: "A", key: "KeyZ", x: 0.85, y: 0.88, size: 56)])
+        let landscape = OrientationDerivation.derive(
+            from: portrait, sourceIsLandscape: false, metrics: metrics, defaultDpad: nil)
+        let sourceGap =
+            metrics.portraitHeight - metrics.portraitBottomInset - lowestEdge(portrait, isLandscape: false)
+        let targetGap =
+            metrics.landscapeHeight - metrics.landscapeBottomInset - lowestEdge(landscape, isLandscape: true)
+        XCTAssertGreaterThanOrEqual(targetGap, 0)
+        XCTAssertLessThanOrEqual(targetGap, sourceGap)
+    }
+
+    func testRowsThatDoNotFitKeepTheirOrderOnTheBottom() {
+        let ys = OrientationDerivation.mapRows(
+            [(y: 450, size: 56), (y: 600, size: 140), (y: 800, size: 56), (y: 420, size: 56)],
+            metrics: metrics, sourceIsLandscape: false)
+        XCTAssertLessThan(ys[3], ys[0])
+        XCTAssertLessThan(ys[0], ys[1])
+        XCTAssertLessThan(ys[1], ys[2])
+        XCTAssertEqual(ys[0] - ys[3], 30, accuracy: 1e-6, "one row keeps its offsets")
+        XCTAssertEqual(
+            ys[2] + 28, metrics.landscapeHeight - metrics.landscapeBottomInset, accuracy: 1e-6)
+    }
+
+    private func lowestEdge(_ layout: TouchLayout, isLandscape: Bool) -> Double {
+        let height = metrics.height(isLandscape: isLandscape)
+        let edges =
+            (layout.buttons ?? []).map { $0.y * height + ($0.size ?? 56) / 2 }
+            + (layout.dpad.map { [$0.y * height + ($0.size ?? 140) / 2] } ?? [])
+        return edges.max() ?? 0
+    }
+
+    private func stockSection(keys count: Int) -> TouchSection {
+        let codes = ["KeyZ", "KeyX", "KeyA", "KeyS"]
+        let builtins = ProfileMaterializer.Builtins(
+            keys: codes.prefix(count).map { BuiltinLayout.Key(label: $0, code: $0) })
+        return TouchSection(portrait: builtins.portrait, landscape: builtins.landscape)
+    }
+
     // MARK: - The side with no edits
 
     func testASideWithNoEditsIsLeftOut() {

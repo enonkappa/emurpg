@@ -86,7 +86,7 @@ function start({ mapId = 1, title = false } = {}) {
     return {
         page, toggle,
         isOpen: () => !body.children.at(-1).removed,
-        title: () => menu().children[0].children[1].textContent,
+        title: () => menu().children[0].children[2].textContent,
         note: () => menu().children[1].textContent,
         key: (keyCode) =>
             keyListeners.keydown({ type: "keydown", keyCode, preventDefault() {}, stopImmediatePropagation() {} }),

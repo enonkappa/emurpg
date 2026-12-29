@@ -243,7 +243,7 @@
             background: rgba(14, 16, 24, 0.96); font-family: system-ui, sans-serif; line-height: 1.25;
             user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
         header { display: flex; align-items: center; border-bottom: 1px solid #444b5e; }
-        h1 { flex: 1; margin: 0; font-size: 1em; text-align: center; overflow-wrap: anywhere; }
+        h1 { flex: 1; margin: 0; padding: 0 0.75em; font-size: 1em; overflow-wrap: anywhere; }
         button { min-width: 2.75em; min-height: 2.75em; padding: 0 0.75em; border: 0; font: inherit;
             color: inherit; background: none; text-align: start; }
         header button { font-weight: 600; color: #ffb52e; }
@@ -314,8 +314,7 @@
     const show = () => {
         const page = current();
         list.replaceChildren();
-        back.textContent = pages.length > 1 ? "Back" : "";
-        back.disabled = pages.length < 2;
+        back.hidden = pages.length < 2;
         page.built = page.rows().map((row, index) => {
             const element = make("div", "row");
             const value = make("span", "value");
@@ -422,9 +421,10 @@
         menu.setAttribute("role", "dialog");
         menu.setAttribute("aria-label", "Cheats");
         const header = make("header");
-        back = makeButton("", "", goBack);
+        back = makeButton("", "Back", goBack);
         title = make("h1");
-        header.append(back, title, makeButton("", "Close", close));
+        // The app has its own buttons over the top right corner.
+        header.append(makeButton("", "Close", close), back, title);
         note = make("p");
         note.setAttribute("role", "status");
         list = make("div", "list");
